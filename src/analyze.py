@@ -134,7 +134,10 @@ def main():
     for t, g in s.groupby("property_type"):
         a, b = (q[q.property_type.eq(t) & q.period.isin(p)] for p in (H1_2024, H1_2025))
         pa, pb = (z.total_value_sar.sum() / z.total_area_m2.sum() for z in (a, b)); e = g[g.enough_sales]; l = g[g.like_for_like]
-        facts[t] = {"sales_h1_2024": int(a.sales.sum()), "sales_h1_2025": int(b.sales.sum()), "price_h1_2024": pa, "price_h1_2025": pb,
+        # share of sales in districts that were cheaper than the city average in H1 2024
+        base = g.price_m2_h1_2024.fillna(g.price_m2_h1_2025)
+        cheap = lambda col: float(g.loc[base < pa, col].sum() / g[col].sum() * 100)
+        facts[t] = {"sales_h1_2024": int(a.sales.sum()), "sales_h1_2025": int(b.sales.sum()), "cheap_share_2024": cheap("sales_h1_2024"), "cheap_share_2025": cheap("sales_h1_2025"), "price_h1_2024": pa, "price_h1_2025": pb,
             "price_change_pct": (pb / pa - 1) * 100, "same_district_change_pct": mix[t], "districts_enough": int(len(e)), "districts_ranked": int(g.ranked.sum()),
             "median_district_change_pct": float(l.price_change_pct.median()), "districts_up": int((l.price_change_pct > 0).sum()), "districts_like_for_like": int(len(l)),
             "coverage_pct": float(e.sales_h1_2025.sum() / b.sales.sum() * 100), "median_variation_pct": float(g[g.ranked].price_variation_pct.median()),

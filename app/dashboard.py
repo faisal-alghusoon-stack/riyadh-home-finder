@@ -36,10 +36,10 @@ st.title("Riyadh home prices by district")
 st.caption("Recorded sales from REGA open data, Q1 2024 to Q3 2025. Prices are area-weighted averages in SAR per m², not medians.")
 
 f1, f2, f3 = st.columns([1.1, 1.7, 2.6])
-ptype = f1.segmented_control("Property type", ["Apartment", "House"], default="Apartment") or "Apartment"
+ptype = f1.segmented_control("Property type", ["Apartment", "House"], default="Apartment", key="ptype") or "Apartment"
 q, s = quarters[quarters.property_type.eq(ptype)], summary[summary.property_type.eq(ptype)]
 periods = sorted(quarters.period.unique())
-start, end = f2.select_slider("Period", periods, value=("2024-Q1", "2025-Q2"), format_func=nice)
+start, end = f2.select_slider("Period", periods, value=("2024-Q1", "2025-Q2"), format_func=nice, key="period")
 order = s.sort_values(["value_rank", "sales_h1_2025"], ascending=[True, False]).label.tolist()
 chosen = f3.multiselect("Districts (up to 5)", order, max_selections=5, key=f"districts_{ptype}", placeholder="All Riyadh. Pick districts to compare")
 if end == "2025-Q3":
@@ -66,7 +66,7 @@ if not chosen:
     w = s[s.enough_sales]; area = w.sales_h1_2024 * w.avg_size_h1_2024
     same = ((w.price_m2_h1_2025 * area).sum() / (w.price_m2_h1_2024 * area).sum() - 1) * 100
     st.markdown(f"**Why the headline understates local change:** with the 2024 mix of districts held fixed, prices changed **{same:+.1f}%** "
-                f"across {len(w)} districts. The city average changed {change:+.1f}% because more sales took place in cheaper districts.")
+                f"across {len(w)} districts. The city average changed {change:+.1f}%, {'largely' if ptype == 'Apartment' else 'partly'} because more sales took place in cheaper districts.")
 
 left, right = st.columns(2, gap="large")
 with left:
@@ -107,7 +107,7 @@ with right:
 st.subheader("District comparison")
 measures = {"Value score": ("value_score", "ranked", False, ".1f", ""), "Fastest price growth": ("price_change_pct", "like_for_like", False, "+.1f", "%"),
             "Lowest price per m²": ("price_m2_h1_2025", "enough_sales", True, ",.0f", ""), "Most sales": ("sales_h1_2025", "enough_sales", False, ",.0f", "")}
-pick = st.segmented_control("Rank by", list(measures), default="Value score") or "Value score"
+pick = st.segmented_control("Rank by", list(measures), default="Value score", key="rank_by") or "Value score"
 col, need, asc, fmt, suf = measures[pick]
 elig = s[s[need]].sort_values(col, ascending=asc); top = elig.head(15).iloc[::-1]
 fig = go.Figure(go.Bar(x=top[col], y=top.label, orientation="h", marker=dict(color=[SERIES[chosen.index(l)] if l in chosen else "#0B6E5F" for l in top.label], cornerradius=4),

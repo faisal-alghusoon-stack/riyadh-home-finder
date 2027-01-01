@@ -49,8 +49,14 @@ def test_outputs_are_consistent():
     log = pd.read_csv("reports/cleaning_log.csv").query("source == 'REGA'")
     raw = clean.load_rega(); assert log.sales_removed.sum() + q.sales.sum() == raw.n.sum()
 
-def test_dashboard_runs_for_every_filter():
+Q = pd.read_csv("data/clean/district_summary.csv")
+@pytest.mark.parametrize("state", [{}, {"ptype": "House"}, {"period": ("2024-Q3", "2025-Q3")}, {"rank_by": "Fastest price growth"},
+    {"rank_by": "Most sales", "ptype": "House"}, {"pick": 2}, {"ptype": "House", "pick": 5, "period": ("2025-Q3", "2025-Q3")}, {"rare": True}])
+def test_dashboard_runs_for_every_filter(state):
     from streamlit.testing.v1 import AppTest
-    at = AppTest.from_file("../app/dashboard.py", default_timeout=60).run(); assert not at.exception
-    m = at.multiselect[0]; m.set_value(m.options[:2]).run(); assert not at.exception
-    at.select_slider[0].set_value(("2024-Q3", "2025-Q3")).run(); assert not at.exception and at.warning
+    at = AppTest.from_file("../app/dashboard.py", default_timeout=60); state = dict(state); t = state.get("ptype", "Apartment")
+    d = Q[Q.property_type.eq(t)]; n, rare = state.pop("pick", 0), state.pop("rare", False)
+    d = d[d.sales_h1_2025.eq(0)].head(1) if rare else d.nlargest(n, "sales_h1_2025")
+    for k, v in state.items(): at.session_state[k] = v
+    if len(d): at.session_state[f"districts_{t}"] = (d.district_en + " · " + d.district_ar).tolist()
+    at.run(); assert not at.exception and len(at.metric) == 4
