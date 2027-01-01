@@ -2,7 +2,7 @@
 import json, shutil
 from pathlib import Path
 import pandas as pd
-REPO_URL = ""          # fill in after publishing, for example https://github.com/<user>/riyadh-homes
+REPO_URL = "https://github.com/faisal-alghusoon-stack/riyadh-home-finder"
 PERIODS = ["2024-Q1", "2024-Q2", "2024-Q3", "2024-Q4", "2025-Q1", "2025-Q2"]
 
 def data():

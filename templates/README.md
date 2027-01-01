@@ -6,7 +6,9 @@
 
 ![Interactive website: set priorities and the districts re-rank](reports/images/website.png)
 
-**Interactive website:** open `docs/index.html` in any browser. Set a budget and priorities, compare two districts, and switch between English and Arabic. It is one file and needs no server.
+**Try it live: [faisal-alghusoon-stack.github.io/riyadh-home-finder](https://faisal-alghusoon-stack.github.io/riyadh-home-finder/)**
+
+You can also open `docs/index.html` in any browser. Set a budget and priorities, compare two districts, and switch between English and Arabic. It is one file and needs no server.
 
 ![Dashboard, apartments](reports/images/dashboard.png)
 
