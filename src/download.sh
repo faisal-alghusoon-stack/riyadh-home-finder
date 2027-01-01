@@ -11,7 +11,7 @@ get() {
     curl -sSfL --retry 3 -m 90 "https://raw.githubusercontent.com/civillizard/Saudi-Real-Estate-Data/$SHA/$src" -o "$out.part" && mv "$out.part" "$out" || { echo "FAILED $src"; exit 0; }
   fi
   have=$(git hash-object --no-filters "$out")
-  [ "$have" = "$want" ] && { chmod a-w "$out"; echo "OK $size $out"; } || echo "MISMATCH $out"
+  [ "$have" = "$want" ] && { chmod a-w "$out"; echo "OK $size $out"; } || echo "MISMATCH $out: delete this file and run again"
 }
 export -f get
 mkdir -p data/raw/rega data/raw/moj data/raw/docs

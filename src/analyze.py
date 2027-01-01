@@ -70,14 +70,15 @@ def parts(g):
     return pd.DataFrame({"location": location_score(g), "affordability": pct_rank(g.price_m2_h1_2025, False),
                          "activity": pct_rank(g.sales_h1_2025), "stability": pct_rank(g.price_variation_pct, False)})
 
-def total(p, w): return sum(p[k] * v for k, v in w.items())
+def total(p, w): return sum(p[k] * v for k, v in w.items()).round(9)      # rounding keeps exact ties exact
 
 def score(s):
     """Rank only districts with enough data that are within 15 km of downtown or the growth side."""
     s = s.copy(); s["ranked"] = s.enough_data & s.km_nearest.le(MAX_KM); out = []
     for _, g in s.groupby("property_type"):
         g = g.copy(); p = parts(g[g.ranked]); g[list(WEIGHTS)] = p
-        g["value_score"] = total(p, WEIGHTS); g["value_rank"] = g.value_score.rank(ascending=False, method="min")
+        g["value_score"] = total(p, WEIGHTS); order = g[g.ranked].sort_values(["value_score", "sales_h1_2025"], ascending=False).index      # ties: more sales first, as on the website
+        g["value_rank"] = pd.Series(range(1, len(order) + 1), index=order, dtype=float)
         g["rank_without_location"] = total(parts(g[g.enough_data]), NO_LOCATION).rank(ascending=False, method="min")
         g["growth_rank"] = g.price_change_pct.where(g.like_for_like).rank(ascending=False, method="min")
         out.append(g)
@@ -92,7 +93,7 @@ def sensitivity(s, trials=2000, top=10):
         rows.append(g[["property_type", "district_en", "value_rank"]].assign(top10_share_pct=(r <= top).mean(axis=1).to_numpy() * 100))
         base = set(g.nsmallest(top, "value_rank").district_en)
         def add(name, d, v):
-            best = d.assign(v=v).nlargest(top, "v").district_en.tolist()
+            best = d.assign(v=np.round(v, 9)).sort_values(["v", "sales_h1_2025"], ascending=False).head(top).district_en.tolist()
             sets.append(dict(property_type=t, test=name, districts=len(d), top10_kept=len(base & set(best)), top3=", ".join(best[:3])))
         for name, w in OTHER_WEIGHTS.items(): add(name, g, X @ np.array(w))
         add("Trend removed from stability", g, total(parts(g).assign(stability=pct_rank(g.price_variation_detrended_pct, False)), WEIGHTS))
@@ -103,6 +104,8 @@ def sensitivity(s, trials=2000, top=10):
             d = full[full.km_nearest.le(cut)] if cut else full
             add(f"Cutoff {cut} km" if cut else "No cutoff", d, total(parts(d), WEIGHTS))
     return pd.concat(rows, ignore_index=True), pd.DataFrame(sets)
+
+def gap_pct(moj, rega): return (moj / rega - 1) * 100      # positive = MOJ is higher
 
 def crosscheck():
     """2023 apartments: REGA's combined report vs individual MOJ deals."""
@@ -119,7 +122,7 @@ def crosscheck():
         v=("price", "sum"), a=("area", "sum"))
     m["moj_avg_price_m2"] = m.v / m.a
     j = m.drop(columns=["v", "a"]).join(rega, how="inner").query("moj_sales >= 30 and rega_sales >= 30").reset_index(drop=True)
-    j["difference_pct"] = (j.moj_avg_price_m2 / j.rega_avg_price_m2 - 1) * 100
+    j["difference_pct"] = gap_pct(j.moj_avg_price_m2, j.rega_avg_price_m2)
     return j.sort_values("rega_sales", ascending=False)
 
 def citywide(q):
@@ -127,13 +130,21 @@ def citywide(q):
     g["price_m2"] = g.total_value_sar / g.total_area_m2
     return g
 
-def mix_effect(s, q):
-    """Split the citywide change: same-district price change vs sales shifting between districts."""
+def mix_effect(s):
+    """Price change with the 2024 mix held fixed: every district keeps its H1 2024 share of floor area."""
     out = {}
     for t, g in s[s.enough_sales].groupby("property_type"):
         w = g.sales_h1_2024 * g.avg_size_h1_2024
         out[t] = float(((g.price_m2_h1_2025 * w).sum() / (g.price_m2_h1_2024 * w).sum() - 1) * 100)
     return out
+
+def same_districts(g):
+    """Change in the plain average for only those districts that have enough sales, and how much of the market they cover."""
+    e = g[g.enough_sales]; out = {}
+    for y in ("2024", "2025"):
+        area = e[f"sales_h1_{y}"] * e[f"avg_size_h1_{y}"]
+        out[y] = (e[f"price_m2_h1_{y}"] * area).sum() / area.sum(); out["coverage_" + y] = float(e[f"sales_h1_{y}"].sum() / g[f"sales_h1_{y}"].sum() * 100)
+    return dict(change=float((out["2025"] / out["2024"] - 1) * 100), coverage_2024=out["coverage_2024"], coverage_2025=out["coverage_2025"])
 
 def main():
     q = pd.read_csv("data/clean/district_quarter.csv")
@@ -143,7 +154,7 @@ def main():
     c = citywide(q); c.to_csv("data/clean/citywide_quarter.csv", index=False)
     facts = {"crosscheck": {"districts": len(x), "median_abs_diff_pct": float(x.difference_pct.abs().median()),
               "max_abs_diff_pct": float(x.difference_pct.abs().max()), "correlation": float(x.moj_avg_price_m2.corr(x.rega_avg_price_m2))}}
-    mix = mix_effect(s, q)
+    mix = mix_effect(s)
     for t, g in s.groupby("property_type"):
         a, b = (q[q.property_type.eq(t) & q.period.isin(p)] for p in (H1_2024, H1_2025))
         pa, pb = (z.total_value_sar.sum() / z.total_area_m2.sum() for z in (a, b)); e = g[g.enough_sales]; l = g[g.like_for_like]
@@ -151,7 +162,7 @@ def main():
         base = g.price_m2_h1_2024.fillna(g.price_m2_h1_2025)
         cheap = lambda col: float(g.loc[base < pa, col].sum() / g[col].sum() * 100)
         facts[t] = {"sales_h1_2024": int(a.sales.sum()), "sales_h1_2025": int(b.sales.sum()), "cheap_share_2024": cheap("sales_h1_2024"), "cheap_share_2025": cheap("sales_h1_2025"), "price_h1_2024": pa, "price_h1_2025": pb,
-            "price_change_pct": (pb / pa - 1) * 100, "same_district_change_pct": mix[t], "districts_enough": int(len(e)), "districts_ranked": int(g.ranked.sum()),
+            "price_change_pct": (pb / pa - 1) * 100, "same_district_change_pct": mix[t], "plain_average_same_districts": same_districts(g), "districts_enough": int(len(e)), "districts_ranked": int(g.ranked.sum()),
             "median_district_change_pct": float(l.price_change_pct.median()), "districts_up": int((l.price_change_pct > 0).sum()), "districts_like_for_like": int(len(l)),
             "coverage_pct": float(e.sales_h1_2025.sum() / b.sales.sum() * 100), "median_variation_pct": float(g[g.ranked].price_variation_pct.median()),
             "corr_price_growth": float(l.price_m2_h1_2024.rank().corr(l.price_change_pct.rank()))}

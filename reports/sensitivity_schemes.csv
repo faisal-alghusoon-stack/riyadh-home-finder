@@ -1,7 +1,7 @@
 property_type,test,districts,top10_kept,top3
 Apartment,Equal weights,29,10,"Laban, Al Malqa, An Nada"
 Apartment,Location matters most,29,5,"Laban, Hittin, Al Malqa"
-Apartment,Price matters most,29,6,"Laban, As Suwaidi, Al Manar"
+Apartment,Price matters most,29,7,"Laban, As Suwaidi, Al Manar"
 Apartment,Activity matters most,29,8,"Al Malqa, Laban, Al Yasmin"
 Apartment,Stability matters most,29,9,"Laban, An Nada, Al Malqa"
 Apartment,Trend removed from stability,29,8,"Laban, Al Arid, An Nada"

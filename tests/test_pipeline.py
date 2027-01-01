@@ -1,4 +1,6 @@
 import sys; sys.path.insert(0, "src")
+import json, re, shutil, subprocess
+from pathlib import Path
 import numpy as np, pandas as pd, pytest
 import analyze, clean, locate
 
@@ -43,17 +45,55 @@ def test_distance_is_right():
     assert locate.km(24.0, 46.0, (25.0, 46.0)) == pytest.approx(111.2, abs=.1)
     assert locate.km(*locate.DOWNTOWN, locate.DOWNTOWN) == 0
 
+def test_fixed_mix_uses_2024_weights():
+    """Hand calculation: A 1000->1100 with 300 sales in 2024, B 2000->3000 with 100. (1100*300 + 3000*100) / (1000*300 + 2000*100) = 1.26"""
+    s = pd.DataFrame(dict(property_type="Apartment", enough_sales=True, sales_h1_2024=[300, 100], sales_h1_2025=[100, 900], avg_size_h1_2024=100, avg_size_h1_2025=100,
+                          price_m2_h1_2024=[1000, 2000], price_m2_h1_2025=[1100, 3000]))
+    assert analyze.mix_effect(s)["Apartment"] == pytest.approx(26)
+    # Plain average: 2024 = 1250, 2025 = (1100*100 + 3000*900) / 1000 = 2810
+    assert analyze.same_districts(s)["change"] == pytest.approx((2810 / 1250 - 1) * 100)
+
+def test_steady_growth_has_no_variation_once_trend_is_removed():
+    d = pd.DataFrame([row(p, 20, 1000 + 100 * i) for i, p in enumerate(analyze.COMPLETE)])
+    assert analyze.variation(d).iloc[0] > 10 and analyze.variation_without_trend(d).iloc[0] == pytest.approx(0, abs=1e-6)
+
+def test_source_gap_direction(): assert analyze.gap_pct(90, 100) == pytest.approx(-10)
+
+def test_ties_go_to_the_district_with_more_sales():
+    d = pd.DataFrame(dict(property_type="Apartment", district_en=["A", "B", "C"], enough_data=True, like_for_like=True, km_nearest=5, km_downtown=5, km_growth=5,
+                          price_m2_h1_2025=[1, 3, 2], sales_h1_2025=[40, 80, 60], price_variation_pct=[5, 1, 3], price_change_pct=1))
+    s = analyze.score(d).set_index("district_en")
+    assert s.value_score.nunique() == 1 and s.value_rank.to_dict() == {"B": 1, "C": 2, "A": 3}
+
 # Checks on the real outputs
-def test_website_ranks_exactly_like_python():
-    import json, re, shutil, subprocess
+def site(expr):
+    """Run the website's own JavaScript with its real data."""
     if not shutil.which("node"): pytest.skip("Node.js is not installed")
-    page = open("docs/index.html").read()
-    js = re.search(r"const D=(\{.*?\}), REPO=", page, re.S).group(1)
-    code = re.search(r"function pct.*?(?=window\.rankDistricts)", page, re.S).group(0)
-    w = analyze.WEIGHTS; five = [w["location"] * 50, w["location"] * 50, w["affordability"] * 100, w["activity"] * 100, w["stability"] * 100]
-    out = subprocess.run(["node", "-e", f"const D={js};{code};console.log(JSON.stringify(rank({five},{locate.MAX_KM}).map(r=>[r.d.en,r.s])))"], capture_output=True, text=True, check=True).stdout
-    site = dict(json.loads(out)); s = pd.read_csv("data/clean/district_summary.csv").query("property_type == 'Apartment' and ranked").set_index("district_en").value_score
-    assert set(site) == set(s.index) and all(site[k] == pytest.approx(s[k]) for k in site)
+    page = Path("docs/index.html").read_text(); js = re.search(r"const D=(\{.*?\}), REPO=", page, re.S).group(1)
+    code = re.search(r"function pct.*?(?=window\.rankDistricts)", page, re.S).group(0) + re.search(r"function calc\(\)\{.*?\n", page).group(0) + re.search(r"const PRE=.*?;\n", page, re.S).group(0)
+    return json.loads(subprocess.run(["node", "-e", f"const D={js};let fit,S;{code};console.log(JSON.stringify({expr}))"], capture_output=True, text=True, check=True).stdout)
+
+def test_website_starts_with_the_report_settings():
+    w = analyze.WEIGHTS; assert site("PRE[0]") == pytest.approx([w["location"] * 50] * 2 + [w[k] * 100 for k in ("affordability", "activity", "stability")]) and site("LIM.cut") == locate.MAX_KM
+
+def test_website_score_with_unequal_weights():
+    s = pd.read_csv("data/clean/district_summary.csv").query("property_type == 'Apartment' and ranked").set_index("district_en"); r = analyze.pct_rank
+    want = (35 * r(s.km_downtown, False) + 5 * r(s.km_growth, False) + 30 * r(s.price_m2_h1_2025, False) + 10 * r(s.sales_h1_2025) + 20 * r(s.price_variation_pct, False)) / 100
+    got = dict(site(f"rank([35,5,30,10,20],{locate.MAX_KM}).map(r=>[r.d.en,r.s])")); assert got == pytest.approx(want.to_dict())
+
+def test_website_budget_keeps_only_affordable_districts():
+    price = dict(site("(S={w:PRE[0],size:100,budget:600000,cut:15},calc(),fit.map(r=>[r.d.en,r.d.p*100]))"))
+    s = pd.read_csv("data/clean/district_summary.csv").query("property_type == 'Apartment' and ranked")
+    assert price and max(price.values()) <= 600000 and len(price) == s.price_m2_h1_2025.le(6000).sum()
+
+def test_website_has_no_unfilled_text():
+    page = Path("docs/index.html").read_text(); assert not re.search(r"__[A-Z0-9]+__", page)
+    assert set(re.findall(r'data-t="(\w+)"', page)) <= set(re.findall(r'[,{\n](\w+):"', "{" + page.split("\nen:{")[1].split("\nar:{")[0]))
+
+def test_website_ranks_exactly_like_python():
+    s = pd.read_csv("data/clean/district_summary.csv").query("property_type == 'Apartment' and ranked").sort_values("value_rank")
+    got = site(f"rank(PRE[0],{locate.MAX_KM}).map(r=>[r.d.en,r.s])")
+    assert [g[0] for g in got] == s.district_en.tolist() and [g[1] for g in got] == pytest.approx(s.value_score.tolist())
 
 def test_far_or_unlocated_districts_are_never_ranked():
     s = pd.read_csv("data/clean/district_summary.csv"); r = s[s.value_rank.notna()]
@@ -66,8 +106,11 @@ def test_outputs_are_consistent():
     assert set(q.property_type) == {"Apartment", "House"}
     assert q.price_m2.between(500, 40000).all()
     assert s[s.value_rank.notna()][["sales_h1_2024", "sales_h1_2025"]].min().min() >= 30
-    log = pd.read_csv("reports/cleaning_log.csv").query("source == 'REGA'")
-    raw = clean.load_rega(); assert log.sales_removed.sum() + q.sales.sum() == raw.n.sum()
+
+@pytest.mark.skipif(not list(Path("data/raw/rega").glob("Sales-*.csv")), reason="raw files not downloaded")
+def test_cleaning_log_accounts_for_every_raw_sale():
+    q = pd.read_csv("data/clean/district_quarter.csv"); log = pd.read_csv("reports/cleaning_log.csv").query("source == 'REGA'")
+    assert log.sales_removed.sum() + q.sales.sum() == clean.load_rega().n.sum()
 
 Q = pd.read_csv("data/clean/district_summary.csv")
 @pytest.mark.parametrize("state", [{}, {"ptype": "House"}, {"period": ("2024-Q3", "2025-Q3")}, {"rank_by": "Fastest price growth"},

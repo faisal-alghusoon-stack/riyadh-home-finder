@@ -6,3 +6,8 @@ secondaryBackgroundColor = "#F4F6F5"
 textColor = "#191919"
 [browser]
 gatherUsageStats = false
+[client]
+toolbarMode = "minimal"
+[server]
+address = "localhost"
+showEmailPrompt = false

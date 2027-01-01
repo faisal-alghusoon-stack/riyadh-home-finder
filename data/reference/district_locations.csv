@@ -105,7 +105,7 @@ district_ar,district_en,lat,lon,osm_type,osm_id,confidence,note
 السويدي الغربي,As Suwaidi Al Gharbi,24.5744197,46.6247843,relation,13254476,high,
 الشرفية,Ash Sharafiyah,24.6639136,46.6608517,relation,13254413,high,
 الشفاء,Ash Shifa,24.5625039,46.6957031,relation,13254487,high,
-الشهداء,Ash Shuhada,24.7910599,46.7423309,way,333945367,uncertain,Not listed as a district in OSM. Uses Ash Shuhada Park as a stand-in. Please confirm
+الشهداء,Ash Shuhada,24.7910599,46.7423309,way,333945367,uncertain,Not listed as a district in OSM. Uses Ash Shuhada Park as a stand-in. Unconfirmed; treated as uncertain
 الشعلة,Ash Shulah,25.070514,47.143369,node,11870047767,high,
 الشميسي,Ash Shumaisi,24.6241601,46.6993461,relation,13254428,high,
 التعاون,At Taawun,24.7730503,46.6994968,relation,13254393,high,
@@ -130,7 +130,7 @@ district_ar,district_en,lat,lon,osm_type,osm_id,confidence,note
 الملك فيصل,King Faisal,24.7616872,46.7746681,way,636444372,high,
 مطار الملك خالد الدولي,King Khalid Intl Airport,,,,,not found,
 الملك سلمان,King Salman,,,,,not found,
-لبن,Laban,24.636784,46.5966777,node,1236703621,uncertain,OSM labels this point Hijrat Laban (the old village). Please confirm it stands for the Laban district
+لبن,Laban,24.636784,46.5966777,node,1236703621,uncertain,OSM labels this point Hijrat Laban (the old village). Unconfirmed; treated as uncertain
 معكال,Maakal,24.6230985,46.7147347,relation,13254444,high,
 منفوحة,Manfuhah,24.5994586,46.7283747,relation,13254468,high,
 منفوحة الجديدة,Manfuhah Al Jadidah,24.613365,46.7192109,relation,13254446,high,

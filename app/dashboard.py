@@ -64,11 +64,12 @@ m[2].metric("Average home size", "No sales" if focus.empty else f"{focus.total_a
 m[3].metric("Price change, H1 2024 to H1 2025", "Not enough data" if pd.isna(change) else f"{change:+.1f}%",
             help="Fixed comparison of matching half-years. It does not follow the period filter. It also moves when sales shift between districts.")
 st.caption(("Selected districts combined" if chosen else "All Riyadh districts combined") + f", {nice(start)} to {nice(end)}.")
-if not chosen:
-    w = s[s.enough_sales]; area = w.sales_h1_2024 * w.avg_size_h1_2024
-    same = ((w.price_m2_h1_2025 * area).sum() / (w.price_m2_h1_2024 * area).sum() - 1) * 100
-    st.markdown(f"**Why the headline understates local change:** with the 2024 mix of districts held fixed, prices changed **{same:+.1f}%** "
-                f"across {len(w)} districts. The city average changed {change:+.1f}%, {'largely' if ptype == 'Apartment' else 'partly'} because more sales took place in cheaper districts.")
+if not chosen and ptype == "Apartment":
+    w = s[s.enough_sales]; area24, area25 = w.sales_h1_2024 * w.avg_size_h1_2024, w.sales_h1_2025 * w.avg_size_h1_2025
+    same = ((w.price_m2_h1_2025 * area24).sum() / (w.price_m2_h1_2024 * area24).sum() - 1) * 100
+    plain = ((w.price_m2_h1_2025 * area25).sum() / area25.sum() / ((w.price_m2_h1_2024 * area24).sum() / area24.sum()) - 1) * 100
+    st.markdown(f"**Why the headline understates local change:** in the {len(w)} districts with enough sales, the plain average rose {plain:.1f}%. "
+                f"With the 2024 mix of those districts held fixed, it rose **{same:.1f}%**. The gap is mainly because a larger share of sales was in cheaper districts.")
 
 left, right = st.columns(2, gap="large")
 with left:
@@ -112,7 +113,7 @@ measures = {"Value score": ("value_score", "ranked", False, ".1f", ""), "Closest
             "Lowest price per m²": ("price_m2_h1_2025", "enough_sales", True, ",.0f", ""), "Most sales": ("sales_h1_2025", "enough_sales", False, ",.0f", "")}
 pick = st.segmented_control("Rank by", list(measures), default="Value score", key="rank_by") or "Value score"
 col, need, asc, fmt, suf = measures[pick]
-elig = s[s[need]].sort_values(col, ascending=asc); top = elig.head(15).iloc[::-1]
+elig = s[s[need]].sort_values([col, "sales_h1_2025"], ascending=[asc, False]); top = elig.head(15).iloc[::-1]
 fig = go.Figure(go.Bar(x=top[col], y=top.label, orientation="h", marker=dict(color=[SERIES[chosen.index(l)] if l in chosen else "#0B6E5F" for l in top.label], cornerradius=4),
     text=[f"{v:{fmt}}{suf}" for v in top[col]], textposition="outside", textfont_color=INK, cliponaxis=False,
     customdata=top[["price_m2_h1_2025", "sales_h1_2025", "price_change_pct", "km_downtown", "km_growth"]],

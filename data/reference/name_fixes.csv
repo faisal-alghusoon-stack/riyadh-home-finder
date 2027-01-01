@@ -1,7 +1,7 @@
 source,name_in_file,name_used,confidence,reason
 REGA,الصفا,الصفاء,high,2024 files use one spelling and 2025 files the other; never both in one quarter
 REGA,الشفا,الشفاء,high,2024 files use one spelling and 2025 files the other; never both in one quarter
-REGA,المنصورة (خنشليلة),المنصورة,uncertain,2024 name carries a second name in brackets; 2025 does not. Please review
+REGA,المنصورة (خنشليلة),المنصورة,uncertain,2024 name carries a second name in brackets; 2025 does not. Unconfirmed; treated as uncertain
 REGA,الوسيطاء,الوسيطا,high,Spelling variant
 MOJ,المعيزلية,المعيزيلة,high,Spelling variant
 MOJ,غبيراء,غبيرا,high,Spelling variant

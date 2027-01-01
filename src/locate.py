@@ -1,4 +1,6 @@
 """District locations from OpenStreetMap (OSM), and distances to the two places that matter for location."""
+# The raw file came from the Overpass API: every place=suburb/neighbourhood/quarter/village named in Riyadh. It is not in the
+# repository, so a normal build uses the saved district_locations.csv.
 import json
 from pathlib import Path
 import numpy as np
@@ -11,8 +13,8 @@ DOWNTOWN, GROWTH = (24.6923969, 46.6834325), (24.8106152, 46.5701815)
 MAX_KM = 15        # a district must be within this distance of at least one of the two
 OSM_SPELLING = {"الشفاء": "الشفا", "الصفاء": "الصفا"}
 # Checked by hand. Laban: OSM labels the point "Hijrat Laban". Ash Shuhada: no district in OSM, so we use its namesake park.
-UNCERTAIN = {"لبن": "OSM labels this point Hijrat Laban (the old village). Please confirm it stands for the Laban district"}
-MANUAL = {"الشهداء": (24.7910599, 46.7423309, "way", 333945367, "Not listed as a district in OSM. Uses Ash Shuhada Park as a stand-in. Please confirm")}
+UNCERTAIN = {"لبن": "OSM labels this point Hijrat Laban (the old village). Unconfirmed; treated as uncertain"}
+MANUAL = {"الشهداء": (24.7910599, 46.7423309, "way", 333945367, "Not listed as a district in OSM. Uses Ash Shuhada Park as a stand-in. Unconfirmed; treated as uncertain")}
 
 def km(lat, lon, point):
     """Straight-line distance on the globe (haversine)."""

@@ -14,6 +14,11 @@
   "price_h1_2025": 6454.003751639784,
   "price_change_pct": 4.453569952803815,
   "same_district_change_pct": 14.617810751124072,
+  "plain_average_same_districts": {
+   "change": 5.970318854865009,
+   "coverage_2024": 89.4444984920712,
+   "coverage_2025": 84.18853418017717
+  },
   "districts_enough": 46,
   "districts_ranked": 29,
   "median_district_change_pct": 12.020521619671742,
@@ -32,6 +37,11 @@
   "price_h1_2025": 5363.011997173124,
   "price_change_pct": -5.749186219278135,
   "same_district_change_pct": 4.735965755687421,
+  "plain_average_same_districts": {
+   "change": -4.384747708379589,
+   "coverage_2024": 89.34417997388772,
+   "coverage_2025": 78.43954248366013
+  },
   "districts_enough": 47,
   "districts_ranked": 24,
   "median_district_change_pct": 3.87568411294813,
