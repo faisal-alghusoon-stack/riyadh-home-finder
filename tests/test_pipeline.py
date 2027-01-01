@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0, "src")
 import numpy as np, pandas as pd, pytest
-import analyze, clean
+import analyze, clean, locate
 
 def row(period, sales, price, area_each=100, district="A", ptype="Apartment"):
     return dict(property_type=ptype, district_ar=district, district_en=district, period=period, sales=sales, price_m2=price,
@@ -26,7 +26,7 @@ def test_size_change_blocks_growth_ranking():
 
 def test_rank_scale(): assert analyze.pct_rank(pd.Series([1, 2, 3]), high_is_good=False).tolist() == [100, 50, 0]
 def test_weights_sum_to_one():
-    for w in [tuple(analyze.WEIGHTS.values()), *analyze.OTHER_WEIGHTS.values()]: assert sum(w) == pytest.approx(1)
+    for w in [tuple(analyze.WEIGHTS.values()), tuple(analyze.NO_LOCATION.values()), *analyze.OTHER_WEIGHTS.values()]: assert sum(w) == pytest.approx(1)
 
 def test_cleaning_rules():
     d = pd.DataFrame(dict(property_type=["Apartment", "House", "Apartment"], n=[10, 2, 10], area=[1400, 9000, 1400],
@@ -39,7 +39,16 @@ def test_log_counts_what_it_removes():
     log = clean.Log(); d = pd.DataFrame(dict(n=[5, 7]))
     assert len(log.drop(d, d.n.eq(7), "x", "rule", "n")) == 1 and log.rows[0]["sales_removed"] == 7
 
+def test_distance_is_right():
+    assert locate.km(24.0, 46.0, (25.0, 46.0)) == pytest.approx(111.2, abs=.1)
+    assert locate.km(*locate.DOWNTOWN, locate.DOWNTOWN) == 0
+
 # Checks on the real outputs
+def test_far_or_unlocated_districts_are_never_ranked():
+    s = pd.read_csv("data/clean/district_summary.csv"); r = s[s.value_rank.notna()]
+    assert r.km_nearest.le(locate.MAX_KM).all() and not s[s.lat.isna()].ranked.any()
+    assert {"Tuwaiq", "Badr", "Ad Dar Al Baida"}.isdisjoint(r[r.property_type.eq("Apartment")].district_en)
+
 def test_outputs_are_consistent():
     q, s = pd.read_csv("data/clean/district_quarter.csv"), pd.read_csv("data/clean/district_summary.csv")
     assert not q.duplicated(["property_type", "district_ar", "period"]).any()
@@ -51,7 +60,7 @@ def test_outputs_are_consistent():
 
 Q = pd.read_csv("data/clean/district_summary.csv")
 @pytest.mark.parametrize("state", [{}, {"ptype": "House"}, {"period": ("2024-Q3", "2025-Q3")}, {"rank_by": "Fastest price growth"},
-    {"rank_by": "Most sales", "ptype": "House"}, {"pick": 2}, {"ptype": "House", "pick": 5, "period": ("2025-Q3", "2025-Q3")}, {"rare": True}])
+    {"rank_by": "Closest to growth side"}, {"rank_by": "Most sales", "ptype": "House"}, {"pick": 2}, {"ptype": "House", "pick": 5, "period": ("2025-Q3", "2025-Q3")}, {"rare": True}])
 def test_dashboard_runs_for_every_filter(state):
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file("../app/dashboard.py", default_timeout=60); state = dict(state); t = state.get("ptype", "Apartment")

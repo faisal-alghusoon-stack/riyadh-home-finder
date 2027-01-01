@@ -11,7 +11,8 @@ FONT = "Inter, 'Segoe UI', 'Geeza Pro', 'Noto Naskh Arabic', Arial, sans-serif"
 
 st.set_page_config(page_title="Riyadh home prices", page_icon="🏙️", layout="wide")
 st.markdown("""<style>.block-container{padding-top:2.6rem;max-width:1240px}
-[data-testid="stMetric"]{background:#F4F6F5;border-radius:10px;padding:14px 16px}</style>""", unsafe_allow_html=True)
+[data-testid="stMetric"]{background:#F4F6F5;border-radius:10px;padding:14px 16px}
+.maplibregl-control-container{display:none} /* credits are in the caption below the map */</style>""", unsafe_allow_html=True)
 
 @st.cache_data
 def load():
@@ -41,6 +42,7 @@ q, s = quarters[quarters.property_type.eq(ptype)], summary[summary.property_type
 periods = sorted(quarters.period.unique())
 start, end = f2.select_slider("Period", periods, value=("2024-Q1", "2025-Q2"), format_func=nice, key="period")
 order = s.sort_values(["value_rank", "sales_h1_2025"], ascending=[True, False]).label.tolist()
+ranked_note = "Value and distance rankings include only districts within 15 km of downtown (Al Olaya) or the growth side (New Murabba)."
 chosen = f3.multiselect("Districts (up to 5)", order, max_selections=5, key=f"districts_{ptype}", placeholder="All Riyadh. Pick districts to compare")
 if end == "2025-Q3":
     st.warning("Q3 2025 appears to hold only about one month of sales. It is shown with open markers and is never used in growth figures.")
@@ -105,24 +107,41 @@ with right:
                + (f" Not shown: {', '.join(missing)}." if missing else ""))
 
 st.subheader("District comparison")
-measures = {"Value score": ("value_score", "ranked", False, ".1f", ""), "Fastest price growth": ("price_change_pct", "like_for_like", False, "+.1f", "%"),
+st.caption(ranked_note)
+measures = {"Value score": ("value_score", "ranked", False, ".1f", ""), "Closest to downtown": ("km_downtown", "ranked", True, ".1f", " km"), "Closest to growth side": ("km_growth", "ranked", True, ".1f", " km"), "Fastest price growth": ("price_change_pct", "like_for_like", False, "+.1f", "%"),
             "Lowest price per m²": ("price_m2_h1_2025", "enough_sales", True, ",.0f", ""), "Most sales": ("sales_h1_2025", "enough_sales", False, ",.0f", "")}
 pick = st.segmented_control("Rank by", list(measures), default="Value score", key="rank_by") or "Value score"
 col, need, asc, fmt, suf = measures[pick]
 elig = s[s[need]].sort_values(col, ascending=asc); top = elig.head(15).iloc[::-1]
 fig = go.Figure(go.Bar(x=top[col], y=top.label, orientation="h", marker=dict(color=[SERIES[chosen.index(l)] if l in chosen else "#0B6E5F" for l in top.label], cornerradius=4),
     text=[f"{v:{fmt}}{suf}" for v in top[col]], textposition="outside", textfont_color=INK, cliponaxis=False,
-    customdata=top[["price_m2_h1_2025", "sales_h1_2025", "price_change_pct"]],
-    hovertemplate="<b>%{y}</b><br>%{customdata[0]:,.0f} SAR/m²<br>%{customdata[1]:,} sales in H1 2025<br>%{customdata[2]:+.1f}% in one year<extra></extra>"))
+    customdata=top[["price_m2_h1_2025", "sales_h1_2025", "price_change_pct", "km_downtown", "km_growth"]],
+    hovertemplate="<b>%{y}</b><br>%{customdata[0]:,.0f} SAR/m²<br>%{customdata[1]:,} sales in H1 2025<br>%{customdata[2]:+.1f}% in one year<br>%{customdata[3]:.0f} km to downtown, %{customdata[4]:.0f} km to growth side<extra></extra>"))
 fig.update_xaxes(showgrid=False, showticklabels=False); fig.update_layout(bargap=.35); style(fig, 520); fig.update_yaxes(tickfont_color=INK, showgrid=False)
 st.plotly_chart(fig)
-st.caption("H1 2025 figures, top 15. Districts with fewer than 30 sales in either half-year are left out. Value score = 50% low price, 25% many sales, "
-           "25% steady price. It does not measure location, services or building quality.")
+st.caption("H1 2025 figures, top 15. Districts with fewer than 30 sales in either half-year are left out. Value score = 40% location, 30% low price, "
+           "15% many sales, 15% steady price. Distances are straight lines, not driving time. Services and building quality are not measured.")
+
+st.subheader("Where the districts are")
+w = s[s.enough_data & s.lat.notna()]; fig = go.Figure()
+def pins(d, name, color, size, text=False):
+    fig.add_scattermap(lat=d.lat, lon=d.lon, name=name, mode="markers+text" if text else "markers", text=d.district_en if text else None, textposition="top center",
+        marker=dict(size=size, color=color), customdata=d[["label", "price_m2_h1_2025", "km_downtown", "km_growth"]],
+        hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]:,.0f} SAR/m²<br>%{customdata[2]:.0f} km to downtown<br>%{customdata[3]:.0f} km to growth side<extra></extra>")
+pins(w[~w.ranked], "Too far to be ranked", "#8C9693", 10)
+pins(w[w.ranked & w.value_rank.gt(10)], "Ranked", "#257de0", 11)
+pins(w[w.value_rank.le(10)], "Top 10 for value", "#0B6E5F", 16)
+for i, name in enumerate(chosen): pins(w[w.label.eq(name)], name, SERIES[i], 20)
+fig.add_scattermap(lat=[24.6923969, 24.8106152], lon=[46.6834325, 46.5701815], name="Downtown and New Murabba", mode="markers+text", text=["Downtown (Al Olaya)", "New Murabba"],
+    textposition=["bottom center", "middle left"], textfont=dict(size=14, color=INK), marker=dict(size=14, color="#191919"), hovertemplate="%{text}<extra></extra>")
+style(fig, 520); fig.update_layout(map=dict(style="carto-positron", center=dict(lat=24.71, lon=46.68), zoom=9.4), margin=dict(l=0, r=0, t=34, b=0))
+st.plotly_chart(fig)
+st.caption("District centers, not boundaries. The map background needs an internet connection. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), background © [CARTO](https://carto.com/attributions).")
 
 with st.expander("All districts, including those left out of rankings"):
     t = (s[s.label.isin(chosen)] if chosen else s).sort_values(["value_rank", "sales_h1_2025"], ascending=[True, False])
-    st.dataframe(pd.DataFrame({"District": t.district_en, "الحي": t.district_ar, "Value rank": t.value_rank, "Price H1 2025 (SAR/m²)": t.price_m2_h1_2025.round(),
+    st.dataframe(pd.DataFrame({"District": t.district_en, "الحي": t.district_ar, "Value rank": t.value_rank, "Location": t.area, "To downtown (km)": t.km_downtown.round(1), "To growth side (km)": t.km_growth.round(1), "Price H1 2025 (SAR/m²)": t.price_m2_h1_2025.round(),
         "Change (%)": t.price_change_pct.round(1), "Sales H1 2024": t.sales_h1_2024, "Sales H1 2025": t.sales_h1_2025, "Price variation (%)": t.price_variation_pct.round(1),
         "Fewer than 30 sales": ~t.enough_sales, "Home sizes changed 20%+": t.enough_sales & ~t.like_for_like}), hide_index=True, width="stretch")
-st.caption("Source: Real Estate General Authority (REGA), KSA Open Data License, via github.com/civillizard/Saudi-Real-Estate-Data. "
+st.caption("Source: Real Estate General Authority (REGA), KSA Open Data License, via github.com/civillizard/Saudi-Real-Estate-Data. Locations: © OpenStreetMap contributors (ODbL). "
            "Independent student analysis, not an official publication, a forecast or investment advice.")

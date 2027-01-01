@@ -11,8 +11,9 @@ SELECT a.property_type, a.sales AS sales_h1_2024, b.sales AS sales_h1_2025,
 FROM half a JOIN half b ON a.property_type = b.property_type
 WHERE a.year = '2024' AND b.year = '2025';
 
--- Q2. Which districts offer the best value for apartment buyers?
+-- Q2. Which districts offer the best value for apartment buyers, counting location?
 SELECT CAST(value_rank AS INT) AS rank, district_en, district_ar, ROUND(value_score, 1) AS value_score,
+       ROUND(km_downtown, 1) AS km_to_downtown, ROUND(km_growth, 1) AS km_to_growth_side, CAST(rank_without_location AS INT) AS rank_without_location,
        ROUND(price_m2_h1_2025) AS price_m2, sales_h1_2025 AS sales, ROUND(price_variation_pct, 1) AS price_variation_pct
 FROM district_summary
 WHERE property_type = 'Apartment' AND ranked = 1

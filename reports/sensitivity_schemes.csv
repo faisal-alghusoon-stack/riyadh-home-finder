@@ -1,11 +1,23 @@
-property_type,weights,top10_kept,first
-Apartment,Equal weights,9,Ad Dar Al Baida
-Apartment,Price matters most,9,Ad Dar Al Baida
-Apartment,Activity matters most,8,Ar Rimal
-Apartment,Stability matters most,8,Ar Rimal
-Apartment,"Base weights, trend removed from stability",8,Ukaz
-House,Equal weights,9,Badr
-House,Price matters most,8,Ad Dar Al Baida
-House,Activity matters most,9,Badr
-House,Stability matters most,8,Badr
-House,"Base weights, trend removed from stability",9,Badr
+property_type,test,districts,top10_kept,top3
+Apartment,Equal weights,29,10,"Laban, Al Malqa, An Nada"
+Apartment,Location matters most,29,5,"Laban, Hittin, Al Malqa"
+Apartment,Price matters most,29,6,"Laban, As Suwaidi, Al Manar"
+Apartment,Activity matters most,29,8,"Al Malqa, Laban, Al Yasmin"
+Apartment,Stability matters most,29,9,"Laban, An Nada, Al Malqa"
+Apartment,Trend removed from stability,29,8,"Laban, Al Arid, An Nada"
+Apartment,Location = nearest of the two places,29,7,"Al Malqa, Al Yasmin, Laban"
+Apartment,Location = total distance to both,29,8,"Al Malqa, Al Yasmin, Laban"
+Apartment,Cutoff 12 km,22,7,"Laban, Al Malqa, Al Yasmin"
+Apartment,Cutoff 18 km,40,8,"Laban, Dhahrat Laban, Al Malqa"
+Apartment,No cutoff,45,6,"Laban, Dhahrat Laban, Al Malqa"
+House,Equal weights,24,9,"Al Aziziyah, Ar Rawdah, Al Arid"
+House,Location matters most,24,5,"Ar Rawdah, Al Olaya, Ar Rabwah"
+House,Price matters most,24,6,"Al Aziziyah, Ar Rawdah, Ash Shifa"
+House,Activity matters most,24,9,"Al Aziziyah, Al Arid, Al Olaya"
+House,Stability matters most,24,7,"Ar Rawdah, Al Aziziyah, Al Malqa"
+House,Trend removed from stability,24,8,"Ar Rawdah, Al Aziziyah, Al Olaya"
+House,Location = nearest of the two places,24,7,"Al Olaya, Ar Rawdah, Al Malqa"
+House,Location = total distance to both,24,7,"Al Olaya, Al Malqa, Ar Rawdah"
+House,Cutoff 12 km,16,6,"Ar Rawdah, Al Olaya, Ar Rabwah"
+House,Cutoff 18 km,35,6,"Al Aziziyah, Ar Rawdah, Badr"
+House,No cutoff,45,6,"Al Aziziyah, Badr, Ad Dar Al Baida"

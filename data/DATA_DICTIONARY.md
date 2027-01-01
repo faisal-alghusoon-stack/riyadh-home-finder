@@ -29,9 +29,14 @@ One row per property type and district.
 | both_quarters_agree | Whether Q1 and Q2 both moved in the same direction year on year |
 | enough_sales | 30+ sales in both half-years |
 | like_for_like | enough_sales, and average size changed by 20% or less. Needed for growth_rank |
-| ranked | enough_sales, and price variation is available. Needed for value_rank |
-| affordability, activity, stability | 0 to 100 rank among ranked districts. 100 is best |
-| value_score, value_rank | 50% affordability + 25% activity + 25% stability |
+| enough_data | enough_sales, and price variation is available |
+| lat, lon, location_confidence | District center from OpenStreetMap, and how sure the match is |
+| km_downtown, km_growth, km_nearest | Straight-line distance to Al Olaya, to New Murabba, and to the nearer one |
+| area | Near both, near one, or too far (over 15 km from both) |
+| ranked | enough_data, and within 15 km of downtown or New Murabba. Needed for value_rank |
+| location, affordability, activity, stability | 0 to 100 rank among ranked districts. 100 is best |
+| value_score, value_rank | 40% location + 30% affordability + 15% activity + 15% stability |
+| rank_without_location | Rank under the first version of the score (50% price, 25% sales, 25% stability) |
 | growth_rank | 1 is the largest price increase |
 
 ## Other clean files
@@ -40,5 +45,7 @@ One row per property type and district.
 - **moj_apartments_2023.csv:** single apartment deals from MOJ, used only for the cross-check.
 - **moj_deals_by_quarter.csv:** residential single-property deals in MOJ by quarter.
 - **riyadh_housing.db:** SQLite version of the tables above, used by `sql/questions.sql`.
+
+District locations and their confidence are in `data/reference/district_locations.csv` (© OpenStreetMap contributors, ODbL).
 
 District names changed or left for review are in `data/reference/name_fixes.csv`.

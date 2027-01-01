@@ -6,6 +6,6 @@ done = subprocess.run(["bash", "src/download.sh"], capture_output=True, text=Tru
 bad = [l for l in done if not l.startswith("OK")]
 if bad or len(done) != 26: sys.exit("Raw data problem, nothing was built:\n" + "\n".join(bad or ["files missing"]))
 print("Raw data: 26 files verified")
-import phase1_quality, clean, analyze, load_db, export_tableau, write_reports, make_slides, make_pdf
-for step in (phase1_quality, clean, analyze, load_db, export_tableau, write_reports, make_slides, make_pdf):
+import phase1_quality, clean, locate, analyze, load_db, export_tableau, write_reports, make_slides, make_pdf
+for step in (phase1_quality, clean, locate, analyze, load_db, export_tableau, write_reports, make_slides, make_pdf):
     print(f"\n== {step.__name__}"); step.main()

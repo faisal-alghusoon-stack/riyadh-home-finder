@@ -15,12 +15,12 @@
   "price_change_pct": 4.453569952803815,
   "same_district_change_pct": 14.617810751124072,
   "districts_enough": 46,
-  "districts_ranked": 46,
+  "districts_ranked": 29,
   "median_district_change_pct": 12.020521619671742,
   "districts_up": 41,
   "districts_like_for_like": 46,
   "coverage_pct": 84.18853418017717,
-  "median_variation_pct": 8.435850488063942,
+  "median_variation_pct": 8.910049020599361,
   "corr_price_growth": 0.15436324390995992
  },
  "House": {
@@ -33,12 +33,12 @@
   "price_change_pct": -5.749186219278135,
   "same_district_change_pct": 4.735965755687421,
   "districts_enough": 47,
-  "districts_ranked": 46,
+  "districts_ranked": 24,
   "median_district_change_pct": 3.87568411294813,
   "districts_up": 22,
   "districts_like_for_like": 32,
   "coverage_pct": 78.43954248366013,
-  "median_variation_pct": 9.343609930987757,
+  "median_variation_pct": 10.623863140614258,
   "corr_price_growth": -0.3079178885630498
  }
 }

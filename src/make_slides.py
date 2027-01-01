@@ -53,24 +53,24 @@ def main():
         sl = prs.slides.add_slide(lay); tf = sl.shapes.title.text_frame; tf.text = title; tf.word_wrap = True; tf.vertical_anchor = MSO_ANCHOR.TOP; tf.margin_left = 0
         p = tf.paragraphs[0]; p.alignment = PP_ALIGN.LEFT; r = p.runs[0]; r.font.size, r.font.bold, r.font.color.rgb = Pt(34), True, color
         sl.notes_slide.notes_text_frame.text = notes; return sl
-    source = "Source: REGA open data. Area-weighted averages, districts with 30+ sales in both half-years."
+    source = "Sources: REGA open data, © OpenStreetMap contributors. Area-weighted averages, districts with 30+ sales in both half-years."
 
-    a = new("Riyadh apartments: start with Ad Dar Al Baida, Tuwaiq and Badr", WHITE, "Lead with the answer. H1 means January to June. Prices are averages per square meter, not medians.")
+    a = new("Riyadh apartments: start with An Nada and Al Malqa, or Laban on a budget", WHITE, "Lead with the answer. H1 means January to June. Prices are averages per square meter, not medians.")
     a.background.fill.solid(); a.background.fill.fore_color.rgb = DARK
-    text(a, .7, 1.95, 11, .9, "They combined low prices, plenty of sales and fairly steady prices in the first half (H1) of 2025.", 20, RGBColor.from_string("CFE3DE"))
-    best = s[s.value_rank.le(3)].sort_values("value_rank")
+    text(a, .7, 1.95, 11, .9, "They combine a good location with price, sales and steadiness in the first half (H1) of 2025.", 20, RGBColor.from_string("CFE3DE"))
+    best = s.set_index("district_en", drop=False).loc[["An Nada", "Al Malqa", "Laban"]]
     for i, r in enumerate(best.itertuples()):
-        x = .7 + i * 4.05; card(a, x, 3.1, 3.75, 2.75, GREEN)
+        x = .7 + i * 4.05; card(a, x, 3.1, 3.75, 2.95, GREEN)
         text(a, x + .3, 3.35, 3.2, .5, r.district_en, 20, WHITE, True); text(a, x + .3, 3.85, 3.2, .9, f"SAR {r.price_m2_h1_2025:,.0f}", 38, WHITE, True)
-        text(a, x + .3, 4.7, 3.2, .9, ["per m², H1 2025", f"{r.sales_h1_2025:,} sales, {r.price_change_pct:+.1f}% in a year"], 15, RGBColor.from_string("E3F0ED"), gap=3)
-    text(a, .7, 6.5, 11.9, .4, f"City average: SAR {c['apt_price']} per m². Source: REGA open data. Student analysis, not investment advice.", 12, RGBColor.from_string("CFE3DE"))
+        text(a, x + .3, 4.7, 3.3, 1.2, ["per m², H1 2025", f"{r.sales_h1_2025:,} sales, {r.price_change_pct:+.1f}% in a year", f"{r.km_downtown:.0f} km to downtown, {r.km_growth:.0f} km to growth side"], 15, RGBColor.from_string("E3F0ED"), gap=3)
+    text(a, .7, 6.5, 11.9, .4, f"City average: SAR {c['apt_price']} per m². Sources: REGA open data, © OpenStreetMap contributors. Student analysis, not investment advice.", 12, RGBColor.from_string("CFE3DE"))
 
-    b = new("Three districts lead on value, and the ranking holds up", notes="The value score is 50% low price, 25% number of sales and 25% price stability. I tested 2,000 random weightings.")
+    b = new("Once location counts, the far-out cheap districts drop out", notes="The first version had no location and picked Ad Dar Al Baida, Tuwaiq and Badr. Distances are straight lines to Al Olaya and to New Murabba. I tested 2,000 random weightings.")
     t = s[s.value_rank.le(10)].sort_values("value_rank")
     text(b, .7, 1.75, 7, .4, "Value score, out of 100", 14, MUTED, True)
     bars(b, .6, 2.05, 7.3, 4.65, t.district_en.tolist(), t.value_score.round(1).tolist(), "0.0", set(best.district_en), "Value score")
     card(b, 8.4, 1.85, 4.2, 4.75)
-    text(b, 8.75, 2.15, 3.55, 4.3, ["**How it is scored**", "50% low price per m²", "25% number of sales", "25% steady price", "**When weights change**", f"Ad Dar Al Baida stays in the top 10 in {c['dar_share']} of tests, Tuwaiq in {c['tuwaiq_share']}. Badr stays in {c['badr_share']}, but Al Hazm in only {c['hazm_share']}."], 16)
+    text(b, 8.75, 2.15, 3.55, 4.3, ["**How it is scored**", "40% location, 30% low price, 15% number of sales, 15% steady price", "**Too far to rank**", f"{c['n_far']} of {c['n_data']} districts are over 15 km from both downtown and New Murabba, including Tuwaiq and Badr.", "**When weights change**", f"Top 10 in {c['laban_share']} of tests for Laban, {c['nada_share']} for An Nada, {c['malqa_share']} for Al Malqa."], 15, gap=6)
     text(b, .7, 6.85, 11.9, .3, source, 11, MUTED)
 
     g = s[s.growth_rank.le(10)].sort_values("growth_rank")
@@ -97,13 +97,13 @@ def main():
     text(e, .7, 6.85, 11.9, .3, source, 11, MUTED)
 
     h = new("Use this as a shortlist, then check each home", notes="Be open about what the data cannot show.")
-    cols = [("What to do", ["Shortlist Ad Dar Al Baida, Tuwaiq and Badr.", "Consider Ar Rimal for a more active, pricier market.", "Compare three listings with the district average.", "Get an independent valuation."]),
+    cols = [("What to do", ["Shortlist An Nada and Al Malqa.", "On a smaller budget, look at Laban.", "Compare three listings with the district average.", "Get an independent valuation."]),
             ("Why trust it", [f"{c['all_sales']} recorded home sales.", "Apartments, houses and land never mixed.", f"REGA and MOJ prices differ by a typical {c['x_med']} (2023, {c['x_n']} districts).", "At least 30 sales in each half-year."]),
-            ("What it can't tell you", ["Anything after mid-2025.", "Commute, schools, building age or quality.", "Median prices: REGA gives totals only.", "Future prices. This is one year of change."])]
+            ("What it can't tell you", ["Anything after mid-2025.", "Driving time, schools, building age or quality.", "Median prices: REGA gives totals only.", "Future prices. This is one year of change."])]
     for i, (head, items) in enumerate(cols):
         x = .7 + i * 4.05; card(h, x, 1.85, 3.75, 4.6, GREEN if i == 0 else SOFT); col = WHITE if i == 0 else INK
         text(h, x + .3, 2.1, 3.2, .5, head, 20, col, True); text(h, x + .3, 2.75, 3.15, 3.5, items, 16, col, gap=12)
-    text(h, .7, 6.85, 11.9, .3, "Sources: REGA and Ministry of Justice (MOJ), KSA Open Data License. Student analysis, not investment advice.", 11, MUTED)
+    text(h, .7, 6.85, 11.9, .3, "Sources: REGA and Ministry of Justice (MOJ), KSA Open Data License. Locations © OpenStreetMap contributors. Student analysis, not investment advice.", 11, MUTED)
     prs.save("reports/riyadh_homes_summary.pptx")
 
 if __name__ == "__main__":

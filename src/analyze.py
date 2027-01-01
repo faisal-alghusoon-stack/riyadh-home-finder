@@ -5,15 +5,17 @@ sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np
 import pandas as pd
 from load_raw import norm_ar
+from locate import add_location, MAX_KM
 
 MIN_SALES = 30
 H1_2024, H1_2025 = ["2024-Q1", "2024-Q2"], ["2025-Q1", "2025-Q2"]
 COMPLETE = ["2024-Q1", "2024-Q2", "2024-Q3", "2024-Q4", "2025-Q1", "2025-Q2"]
 MIN_QUARTER_SALES, MIN_QUARTERS = 10, 4      # for the stability measure
-WEIGHTS = {"affordability": 0.50, "activity": 0.25, "stability": 0.25}
+WEIGHTS = {"location": 0.40, "affordability": 0.30, "activity": 0.15, "stability": 0.15}
+NO_LOCATION = {"affordability": 0.50, "activity": 0.25, "stability": 0.25}     # the first version of the score, kept for comparison
 MAX_SIZE_CHANGE = 20     # percent; beyond this, different homes were sold, so price change is not like for like
-OTHER_WEIGHTS = {"Equal weights": (1/3, 1/3, 1/3), "Price matters most": (.70, .15, .15),
-                 "Activity matters most": (.25, .50, .25), "Stability matters most": (.25, .25, .50)}
+OTHER_WEIGHTS = {"Equal weights": (.25, .25, .25, .25), "Location matters most": (.55, .25, .10, .10),
+                 "Price matters most": (.25, .50, .125, .125), "Activity matters most": (.30, .20, .35, .15), "Stability matters most": (.30, .20, .15, .35)}
 KEYS = ["property_type", "district_ar", "district_en"]
 
 def pooled(d, periods, suffix):
@@ -56,39 +58,50 @@ def summarize(q):
     s["sales_change_pct"] = (s.sales_h1_2025 / s.sales_h1_2024.replace(0, np.nan) - 1) * 100
     s["size_change_pct"] = (s.avg_size_h1_2025 / s.avg_size_h1_2024 - 1) * 100
     s["enough_sales"] = s.sales_h1_2024.ge(MIN_SALES) & s.sales_h1_2025.ge(MIN_SALES)
-    s["ranked"] = s.enough_sales & s.price_variation_pct.notna()
+    s["enough_data"] = s.enough_sales & s.price_variation_pct.notna()
     s["like_for_like"] = s.enough_sales & s.size_change_pct.abs().le(MAX_SIZE_CHANGE)
     return s
 
-def score(s, weights=None):
-    w = weights or WEIGHTS
-    out = []
+def location_score(g):
+    """Average of two 0-100 ranks: closeness to downtown and closeness to the growth side."""
+    return (pct_rank(g.km_downtown, False) + pct_rank(g.km_growth, False)) / 2
+
+def parts(g):
+    return pd.DataFrame({"location": location_score(g), "affordability": pct_rank(g.price_m2_h1_2025, False),
+                         "activity": pct_rank(g.sales_h1_2025), "stability": pct_rank(g.price_variation_pct, False)})
+
+def total(p, w): return sum(p[k] * v for k, v in w.items())
+
+def score(s):
+    """Rank only districts with enough data that are within 15 km of downtown or the growth side."""
+    s = s.copy(); s["ranked"] = s.enough_data & s.km_nearest.le(MAX_KM); out = []
     for _, g in s.groupby("property_type"):
-        g = g.copy(); e = g.ranked
-        g.loc[e, "affordability"] = pct_rank(g.loc[e, "price_m2_h1_2025"], False)
-        g.loc[e, "activity"] = pct_rank(g.loc[e, "sales_h1_2025"])
-        g.loc[e, "stability"] = pct_rank(g.loc[e, "price_variation_pct"], False)
-        g["value_score"] = sum(g[k] * v for k, v in w.items())
-        g["value_rank"] = g.value_score.rank(ascending=False, method="min")
+        g = g.copy(); p = parts(g[g.ranked]); g[list(WEIGHTS)] = p
+        g["value_score"] = total(p, WEIGHTS); g["value_rank"] = g.value_score.rank(ascending=False, method="min")
+        g["rank_without_location"] = total(parts(g[g.enough_data]), NO_LOCATION).rank(ascending=False, method="min")
         g["growth_rank"] = g.price_change_pct.where(g.like_for_like).rank(ascending=False, method="min")
         out.append(g)
     return pd.concat(out, ignore_index=True)
 
 def sensitivity(s, trials=2000, top=10):
-    """How often does each district stay in the top 10 when the weights change?"""
+    """How often does each district stay in the top 10 when the weights, cutoff or location rule change?"""
     rng = np.random.default_rng(42); rows, sets = [], []
     for t, g in s[s.ranked].groupby("property_type"):
-        X = g[list(WEIGHTS)].to_numpy()
-        W = rng.dirichlet([1, 1, 1], trials)
+        X = g[list(WEIGHTS)].to_numpy(); W = rng.dirichlet([1] * len(WEIGHTS), trials)
         r = pd.DataFrame(X @ W.T).rank(ascending=False, method="min")
         rows.append(g[["property_type", "district_en", "value_rank"]].assign(top10_share_pct=(r <= top).mean(axis=1).to_numpy() * 100))
         base = set(g.nsmallest(top, "value_rank").district_en)
-        for name, w in OTHER_WEIGHTS.items():
-            alt = g.assign(v=X @ np.array(w)).nlargest(top, "v").district_en
-            sets.append(dict(property_type=t, weights=name, top10_kept=len(base & set(alt)), first=alt.iloc[0]))
-        alt_stab = pct_rank(g.price_variation_detrended_pct, False)
-        alt = g.assign(v=g.affordability * .5 + g.activity * .25 + alt_stab * .25).nlargest(top, "v").district_en
-        sets.append(dict(property_type=t, weights="Base weights, trend removed from stability", top10_kept=len(base & set(alt)), first=alt.iloc[0]))
+        def add(name, d, v):
+            best = d.assign(v=v).nlargest(top, "v").district_en.tolist()
+            sets.append(dict(property_type=t, test=name, districts=len(d), top10_kept=len(base & set(best)), top3=", ".join(best[:3])))
+        for name, w in OTHER_WEIGHTS.items(): add(name, g, X @ np.array(w))
+        add("Trend removed from stability", g, total(parts(g).assign(stability=pct_rank(g.price_variation_detrended_pct, False)), WEIGHTS))
+        add("Location = nearest of the two places", g, total(parts(g).assign(location=pct_rank(g.km_nearest, False)), WEIGHTS))
+        add("Location = total distance to both", g, total(parts(g).assign(location=pct_rank(g.km_downtown + g.km_growth, False)), WEIGHTS))
+        full = s[s.property_type.eq(t) & s.enough_data & s.km_nearest.notna()]
+        for cut in (12, 18, None):
+            d = full[full.km_nearest.le(cut)] if cut else full
+            add(f"Cutoff {cut} km" if cut else "No cutoff", d, total(parts(d), WEIGHTS))
     return pd.concat(rows, ignore_index=True), pd.DataFrame(sets)
 
 def crosscheck():
@@ -124,7 +137,7 @@ def mix_effect(s, q):
 
 def main():
     q = pd.read_csv("data/clean/district_quarter.csv")
-    s = score(summarize(q)); s.to_csv("data/clean/district_summary.csv", index=False)
+    s = score(add_location(summarize(q))); s.to_csv("data/clean/district_summary.csv", index=False)
     sens, sets = sensitivity(s); sens.to_csv("reports/sensitivity.csv", index=False); sets.to_csv("reports/sensitivity_schemes.csv", index=False)
     x = crosscheck(); x.to_csv("reports/crosscheck_rega_moj.csv", index=False)
     c = citywide(q); c.to_csv("data/clean/citywide_quarter.csv", index=False)

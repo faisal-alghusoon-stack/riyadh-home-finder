@@ -18,8 +18,14 @@
 | 14 | Remove rows where our average differs from REGA's own by more than 1.5 times | A few extreme deals distort the total. 15 rows removed |
 | 15 | "As Safa" and "Ash Shifa" spellings merged | One spelling appears only in 2024, the other only in 2025 |
 | 16 | "Al Mansurah (Khanshalilah)" merged with "Al Mansurah" and marked uncertain | Same pattern, but the name in brackets may mean something. Please review |
-| 17 | Value score: 50% price, 25% sales, 25% stability | Price matters most to a buyer. Growth is left out because it isn't a forecast |
+| 17 | Value score: 40% location, 30% price, 15% sales, 15% stability. Replaces the first version (50% price, 25%, 25%) | The first version ignored location and picked cheap districts on the edge of the city. Growth is left out because it isn't a forecast |
 | 18 | Growth ranking needs average size to change by 20% or less | Otherwise different kinds of homes are being compared |
 | 19 | MOJ look-alike deals are kept | Same price, area and date can be real when a developer sells identical units. Each has its own reference number |
 | 20 | English names are our own transliterations | REGA publishes district names in Arabic only |
 | 21 | Report text is filled from the results by code | Stops numbers in the text drifting from the data |
+| 22 | Location means two distances: to downtown (center of Al Olaya) and to the growth side (New Murabba site). Each counts for half | A buyer may care about today's center and about where the city is heading. Using only the nearer one was tested too |
+| 23 | Districts more than 15 km from both are not ranked for value | They don't answer the buyer's question. Cutoffs of 12 km, 18 km and none were tested. They still appear in growth and price figures |
+| 24 | Straight-line distance between district centers | Driving times need a paid or live service. Roads and traffic can change the real order |
+| 25 | Locations come from OpenStreetMap and are saved in `data/reference/district_locations.csv` | Free with attribution, and the saved copy keeps results repeatable |
+| 26 | Laban and Ash Shuhada locations marked uncertain; Al Bayan left out | OpenStreetMap labels Laban's point as the old village, lists Ash Shuhada only as a park, and has no Al Bayan. Please review |
+| 27 | Laban scores first, but An Nada and Al Malqa lead the recommendation | Laban is on the west side, away from the growth area, with few sales and an uncertain map point |
