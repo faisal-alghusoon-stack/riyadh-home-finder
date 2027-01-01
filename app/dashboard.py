@@ -132,8 +132,9 @@ pins(w[~w.ranked], "Too far to be ranked", "#8C9693", 10)
 pins(w[w.ranked & w.value_rank.gt(10)], "Ranked", "#257de0", 11)
 pins(w[w.value_rank.le(10)], "Top 10 for value", "#0B6E5F", 16)
 for i, name in enumerate(chosen): pins(w[w.label.eq(name)], name, SERIES[i], 20)
-fig.add_scattermap(lat=[24.6923969, 24.8106152], lon=[46.6834325, 46.5701815], name="Downtown and New Murabba", mode="markers+text", text=["Downtown (Al Olaya)", "New Murabba"],
-    textposition=["bottom center", "middle left"], textfont=dict(size=14, color=INK), marker=dict(size=14, color="#191919"), hovertemplate="%{text}<extra></extra>")
+for name, lat, lon, side in [("Downtown (Al Olaya)", 24.6923969, 46.6834325, "bottom center"), ("New Murabba", 24.8106152, 46.5701815, "middle left")]:
+    fig.add_scattermap(lat=[lat], lon=[lon], name=name, mode="markers+text", text=[name], textposition=side, textfont=dict(size=14, color=INK),
+        marker=dict(size=14, color="#191919"), hovertemplate="%{text}<extra></extra>", showlegend=False)
 style(fig, 520); fig.update_layout(map=dict(style="carto-positron", center=dict(lat=24.71, lon=46.68), zoom=9.4), margin=dict(l=0, r=0, t=34, b=0))
 st.plotly_chart(fig)
 st.caption("District centers, not boundaries. The map background needs an internet connection. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), background © [CARTO](https://carto.com/attributions).")
