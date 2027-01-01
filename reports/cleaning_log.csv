@@ -1,0 +1,17 @@
+source,rule,rows_removed,sales_removed,rows_left
+REGA,Outside Riyadh city,1641,22776,6850
+REGA,"No district (Q4 2025 and Q1 2026 citywide summaries, saved separately)",10,22016,6840
+REGA,"Not a home: land, buildings, other",3624,97250,3216
+REGA,District recorded as 'Other',28,1096,3188
+REGA,Exact duplicate row,1,1,3187
+REGA,"Price per m2 outside 500-40,000 SAR",9,19,3178
+REGA,"Average size impossible for a home (apartment 40-400 m2, house 80-1,500 m2)",26,136,3152
+REGA,Average differs from REGA's own by more than 1.5x,15,301,3137
+MOJ,Outside Riyadh city,438605,438605,151582
+MOJ,Not residential and not labelled apartment,12036,12036,139546
+MOJ,More than one property in the deal,1556,1556,137990
+MOJ,Repeated reference number in the same quarter,0,0,137990
+MOJ,Missing or zero price or area,1,1,137989
+MOJ,Not labelled apartment (label exists only in 2023 Q1-Q3),131134,131134,6855
+MOJ,"Price per m2 outside 500-40,000 SAR",45,45,6810
+MOJ,Apartment size outside 40-400 m2,52,52,6758

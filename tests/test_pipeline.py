@@ -1,0 +1,56 @@
+import sys; sys.path.insert(0, "src")
+import numpy as np, pandas as pd, pytest
+import analyze, clean
+
+def row(period, sales, price, area_each=100, district="A", ptype="Apartment"):
+    return dict(property_type=ptype, district_ar=district, district_en=district, period=period, sales=sales, price_m2=price,
+                total_value_sar=price * sales * area_each, total_area_m2=sales * area_each)
+
+def test_average_is_weighted_by_area_not_by_row():
+    d = pd.DataFrame([row("2024-Q1", 10, 1000), row("2024-Q2", 30, 2000)])
+    assert analyze.pooled(d, analyze.H1_2024, "x")["price_m2_x"].iloc[0] == pytest.approx(1750)
+
+def test_price_change_and_30_sales_rule():
+    d = pd.DataFrame([row("2024-Q1", 30, 1000), row("2025-Q1", 30, 1100), row("2024-Q1", 29, 1000, district="B"), row("2025-Q1", 99, 1100, district="B")])
+    s = analyze.summarize(d).set_index("district_en")
+    assert s.price_change_pct["A"] == pytest.approx(10) and s.enough_sales["A"] and not s.enough_sales["B"]
+
+def test_partial_quarter_never_enters_growth():
+    d = pd.DataFrame([row("2024-Q1", 30, 1000), row("2025-Q1", 30, 1100)])
+    extra = pd.concat([d, pd.DataFrame([row("2025-Q3", 500, 9000)])])
+    assert analyze.summarize(extra).price_change_pct.iloc[0] == pytest.approx(analyze.summarize(d).price_change_pct.iloc[0])
+
+def test_size_change_blocks_growth_ranking():
+    d = pd.DataFrame([row("2024-Q1", 40, 1000, 200), row("2025-Q1", 40, 1600, 120)])
+    s = analyze.summarize(d); assert s.enough_sales.iloc[0] and not s.like_for_like.iloc[0]
+
+def test_rank_scale(): assert analyze.pct_rank(pd.Series([1, 2, 3]), high_is_good=False).tolist() == [100, 50, 0]
+def test_weights_sum_to_one():
+    for w in [tuple(analyze.WEIGHTS.values()), *analyze.OTHER_WEIGHTS.values()]: assert sum(w) == pytest.approx(1)
+
+def test_cleaning_rules():
+    d = pd.DataFrame(dict(property_type=["Apartment", "House", "Apartment"], n=[10, 2, 10], area=[1400, 9000, 1400],
+                          price_m2=[6000, 5000, 100], avg_ppm=[5900, np.nan, 5900]))
+    assert clean.bad_price(d).tolist() == [False, False, True]
+    assert clean.bad_size(d).tolist() == [False, True, False]
+    assert clean.contradicts_rega(d).tolist() == [False, False, True]
+
+def test_log_counts_what_it_removes():
+    log = clean.Log(); d = pd.DataFrame(dict(n=[5, 7]))
+    assert len(log.drop(d, d.n.eq(7), "x", "rule", "n")) == 1 and log.rows[0]["sales_removed"] == 7
+
+# Checks on the real outputs
+def test_outputs_are_consistent():
+    q, s = pd.read_csv("data/clean/district_quarter.csv"), pd.read_csv("data/clean/district_summary.csv")
+    assert not q.duplicated(["property_type", "district_ar", "period"]).any()
+    assert set(q.property_type) == {"Apartment", "House"}
+    assert q.price_m2.between(500, 40000).all()
+    assert s[s.value_rank.notna()][["sales_h1_2024", "sales_h1_2025"]].min().min() >= 30
+    log = pd.read_csv("reports/cleaning_log.csv").query("source == 'REGA'")
+    raw = clean.load_rega(); assert log.sales_removed.sum() + q.sales.sum() == raw.n.sum()
+
+def test_dashboard_runs_for_every_filter():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file("../app/dashboard.py", default_timeout=60).run(); assert not at.exception
+    m = at.multiselect[0]; m.set_value(m.options[:2]).run(); assert not at.exception
+    at.select_slider[0].set_value(("2024-Q3", "2025-Q3")).run(); assert not at.exception and at.warning

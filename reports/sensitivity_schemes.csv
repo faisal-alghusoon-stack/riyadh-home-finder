@@ -1,0 +1,11 @@
+property_type,weights,top10_kept,first
+Apartment,Equal weights,9,Ad Dar Al Baida
+Apartment,Price matters most,9,Ad Dar Al Baida
+Apartment,Activity matters most,8,Ar Rimal
+Apartment,Stability matters most,8,Ar Rimal
+Apartment,"Base weights, trend removed from stability",8,Ukaz
+House,Equal weights,9,Badr
+House,Price matters most,8,Ad Dar Al Baida
+House,Activity matters most,9,Badr
+House,Stability matters most,8,Badr
+House,"Base weights, trend removed from stability",9,Badr

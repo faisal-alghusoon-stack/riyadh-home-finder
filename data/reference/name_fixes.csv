@@ -1,0 +1,14 @@
+source,name_in_file,name_used,confidence,reason
+REGA,الصفا,الصفاء,high,2024 files use one spelling and 2025 files the other; never both in one quarter
+REGA,الشفا,الشفاء,high,2024 files use one spelling and 2025 files the other; never both in one quarter
+REGA,المنصورة (خنشليلة),المنصورة,uncertain,2024 name carries a second name in brackets; 2025 does not. Please review
+REGA,الوسيطاء,الوسيطا,high,Spelling variant
+MOJ,المعيزلية,المعيزيلة,high,Spelling variant
+MOJ,غبيراء,غبيرا,high,Spelling variant
+MOJ,المغرزات,مغرزات,high,Definite article only
+MOJ,اشبيليا,إشبيلية,high,Spelling variant
+MOJ,الملك عبد الله,الملك عبدالله,high,Spacing only
+MOJ,لبن,لبن,uncertain,MOJ 'Laban' may also cover REGA 'Dhahrat Laban'. Not merged
+MOJ,نمار,نمار,uncertain,MOJ 'Namar' may also cover REGA 'Dahiyat Namar'. Not merged
+MOJ,النسيم,النسيم,uncertain,MOJ has one An Nasim; REGA splits it into East and West. Not merged
+MOJ,أم الحمام,أم الحمام,uncertain,MOJ has one Umm Al Hamam; REGA splits it into East and West. Not merged

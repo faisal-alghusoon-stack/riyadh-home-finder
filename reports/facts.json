@@ -1,0 +1,40 @@
+{
+ "crosscheck": {
+  "districts": 42,
+  "median_abs_diff_pct": 5.387442071197651,
+  "max_abs_diff_pct": 21.265662584220845,
+  "correlation": 0.9799799533393379
+ },
+ "Apartment": {
+  "sales_h1_2024": 10279,
+  "sales_h1_2025": 11966,
+  "price_h1_2024": 6178.825438475635,
+  "price_h1_2025": 6454.003751639784,
+  "price_change_pct": 4.453569952803815,
+  "same_district_change_pct": 14.617810751124072,
+  "districts_enough": 46,
+  "districts_ranked": 46,
+  "median_district_change_pct": 12.020521619671742,
+  "districts_up": 41,
+  "districts_like_for_like": 46,
+  "coverage_pct": 84.18853418017717,
+  "median_variation_pct": 8.435850488063942,
+  "corr_price_growth": 0.15436324390995992
+ },
+ "House": {
+  "sales_h1_2024": 9957,
+  "sales_h1_2025": 12240,
+  "price_h1_2024": 5690.149275156793,
+  "price_h1_2025": 5363.011997173124,
+  "price_change_pct": -5.749186219278135,
+  "same_district_change_pct": 4.735965755687421,
+  "districts_enough": 47,
+  "districts_ranked": 46,
+  "median_district_change_pct": 3.87568411294813,
+  "districts_up": 22,
+  "districts_like_for_like": 32,
+  "coverage_pct": 78.43954248366013,
+  "median_variation_pct": 9.343609930987757,
+  "corr_price_growth": -0.3079178885630498
+ }
+}
