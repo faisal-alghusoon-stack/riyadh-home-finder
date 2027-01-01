@@ -4,3 +4,8 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 *.part
+# Private notes: kept on this computer only
+INTERVIEW_GUIDE.md
+templates/INTERVIEW_GUIDE.md
+reports/CV_AND_LINKEDIN.md
+templates/CV_AND_LINKEDIN.md

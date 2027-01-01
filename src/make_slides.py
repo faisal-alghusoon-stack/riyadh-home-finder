@@ -104,6 +104,7 @@ def main():
         x = .7 + i * 4.05; card(h, x, 1.85, 3.75, 4.6, GREEN if i == 0 else SOFT); col = WHITE if i == 0 else INK
         text(h, x + .3, 2.1, 3.2, .5, head, 20, col, True); text(h, x + .3, 2.75, 3.15, 3.5, items, 16, col, gap=12)
     text(h, .7, 6.85, 11.9, .3, "Sources: REGA and Ministry of Justice (MOJ), KSA Open Data License. Locations © OpenStreetMap contributors. Student analysis, not investment advice.", 11, MUTED)
+    meta = prs.core_properties; meta.title = "Where to buy an apartment in Riyadh"; meta.author = meta.last_modified_by = "Faisal Alghusoon"
     prs.save("reports/riyadh_homes_summary.pptx")
 
 if __name__ == "__main__":

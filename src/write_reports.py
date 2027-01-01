@@ -37,6 +37,7 @@ def context():
 def main():
     c = context()
     for t, out in {"recommendation.md": "reports/recommendation.md", "README.md": "README.md", "INTERVIEW_GUIDE.md": "INTERVIEW_GUIDE.md", "CV_AND_LINKEDIN.md": "reports/CV_AND_LINKEDIN.md"}.items():
+        if not (Path("templates") / t).exists(): continue      # private notes are not part of the public repository
         Path(out).write_text((Path("templates") / t).read_text().format_map(c))
 
 if __name__ == "__main__":
