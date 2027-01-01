@@ -4,6 +4,10 @@
 
 **Answer:** For apartments, **An Nada and Al Malqa** offer the best mix of location, price, activity and stability near Riyadh's growth side. **Laban** scores highest overall and is the budget choice, but it is on the west side. Prices rose fastest in **As Sahafah ({g1}), Al Muhammadiyah ({g2}) and Mughrizat ({g3})**, all from small numbers of sales. An Narjis ({narjis}) is the best-supported fast riser.
 
+![Interactive website: set priorities and the districts re-rank](reports/images/website.png)
+
+**Interactive website:** open `docs/index.html` in any browser. Set a budget and priorities, compare two districts, and switch between English and Arabic. It is one file and needs no server.
+
 ![Dashboard, apartments](reports/images/dashboard.png)
 
 ![Dashboard comparing two districts, ranked by price growth](reports/images/dashboard_growth.png)
@@ -58,7 +62,7 @@ python3 -m venv .venv
 `build.py` downloads about 85 MB of raw data if it is missing, checks every file, then rebuilds everything. Run the tests with `.venv/bin/python -m pytest tests`.
 
 ## Project layout
-`data/` raw, reference and clean data · `src/` pipeline · `sql/` business questions · `app/` dashboard · `templates/` report text · `reports/` results · `tests/` checks
+`data/` raw, reference and clean data · `src/` pipeline · `sql/` business questions · `app/` dashboard · `docs/` interactive website · `templates/` report and website text · `reports/` results · `tests/` checks
 
 ## Data and attribution
 - **Real Estate General Authority (REGA)** and **Ministry of Justice (MOJ)**, Kingdom of Saudi Arabia, published under the [KSA Open Data License](https://open.data.gov.sa/en/pages/policies/license).

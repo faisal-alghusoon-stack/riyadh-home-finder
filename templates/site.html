@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Riyadh home finder</title>
+<meta name="description" content="Set your budget and priorities and see which Riyadh districts fit, based on __SALES__ recorded home sales. An interactive data project in English and Arabic.">
+<meta property="og:title" content="Riyadh home finder">
+<meta property="og:description" content="Set your budget and priorities and see which Riyadh districts fit, based on official sales data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--deep:#00463c;--mid:#0a5a4e;--line:#2c7468;--lime:#e6f5c8;--coral:#ff6f59;--ink:#10211e;--soft:#50625e;--rule:#d5dedb}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:400 16px/1.6 Alexandria,'Segoe UI','Geeza Pro',Tahoma,sans-serif;overflow-x:clip}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+.deep{background:var(--deep);color:#fff}
+h1,h2,h3{line-height:1.15;margin:0;font-weight:700;text-wrap:balance}h1{font-size:clamp(30px,4.2vw,50px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:19px}
+p{margin:0;max-width:66ch;text-wrap:pretty}a{color:inherit}
+header{display:flex;gap:12px 24px;align-items:center;flex-wrap:wrap;font-size:15px;margin-bottom:clamp(24px,3vw,40px)}
+header b{margin-inline-end:auto}header a{text-decoration:none;padding:10px 0}header a:hover{text-decoration:underline}
+button,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.pill{background:none;border:1px solid var(--line);border-radius:99px;padding:8px 16px;font-size:14px}.pill:hover{background:var(--mid)}.pill[aria-pressed=true]{background:var(--lime);color:var(--deep);border-color:var(--lime)}
+.lead{font-size:18px;color:#d5e6e1;margin:14px 0 26px}
+.tool{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,350px);gap:clamp(20px,2.5vw,40px);align-items:start}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.ctl{margin-top:16px;display:block}.ctl span{display:flex;justify-content:space-between;gap:10px;font-size:15px}.ctl output{font-weight:700;color:var(--lime);white-space:nowrap}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--lime);cursor:pointer}
+.tool h2{font-size:18px;margin-bottom:12px}.tool h2:not(:first-child){margin-top:26px}
+#map{display:block;width:100%;direction:ltr;touch-action:manipulation}#map text{font-family:inherit;fill:#fff}
+#map g.d{cursor:pointer}#map g.d:focus{outline:none}#map g.d:focus-visible .c,#map g.d:hover .c{stroke:#fff;stroke-width:3}
+.note{font-size:13.5px;line-height:1.55;color:#b9d3cc;margin-top:10px}
+#list{list-style:none;margin:0;padding:0}
+#list button{width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 6px;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 8px;align-items:baseline}
+#list button:hover,#list button[aria-pressed=true]{background:var(--mid)}#list .n{font-weight:700;color:var(--lime)}#list .nm{font-weight:500}#list .pr{font-size:14px;white-space:nowrap}
+#list .bar{grid-column:2/-1;height:5px;background:var(--line);border-radius:3px}#list .bar i{display:block;height:100%;background:var(--lime);border-radius:3px;transition:width .25s}
+#empty{padding:16px;border:1px solid var(--coral);border-radius:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(24px,4vw,64px);margin-top:26px}
+.pick{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.pick label{font-size:14px;color:var(--soft)}
+select{display:block;min-height:46px;font-size:16px;padding:8px 12px;border:1px solid #8fa39e;border-radius:8px;background:#fff;color:var(--ink);width:min(100%,280px)}
+dl{margin:0}dl div{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--rule);font-size:15px}
+dt{color:var(--soft)}dd{margin:0;font-weight:500}dl .hd{font-weight:700;border-bottom:2px solid var(--ink)}dl .hd dd{font-weight:700}
+.a{color:#0a6b5c}.b{color:#c63d27}
+#chart{display:block;margin-top:14px;width:100%;height:330px;direction:ltr}#chart text{font:13px Alexandria,'Geeza Pro',sans-serif;fill:var(--soft)}
+.lime{background:var(--lime)}.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,80px);margin:30px 0}
+.big strong{display:block;font-size:clamp(50px,9vw,112px);line-height:1;color:var(--deep);letter-spacing:-.03em;direction:ltr;text-align:start}[dir=rtl] .big strong{text-align:right}
+.share{display:grid;gap:12px;margin-top:28px}.share div{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:center;gap:12px;font-size:15px}.share i{display:block;font-style:normal;background:var(--deep);color:#fff;padding:9px 12px;font-weight:700}
+.story{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px clamp(28px,5vw,72px);margin-top:30px}.story p{margin-top:8px}.story div{border-top:2px solid var(--ink);padding-top:16px}
+.pair{display:flex;gap:28px;margin-top:12px;flex-wrap:wrap}.pair b{display:block;font-size:30px;line-height:1.2}
+ul.lim{margin:20px 0 0;padding-inline-start:20px;max-width:75ch}ul.lim li{margin-bottom:8px}
+.files{display:flex;flex-wrap:wrap;gap:12px;margin:24px 0}.files a{background:var(--lime);color:var(--deep);font-weight:500;text-decoration:none;padding:12px 20px;border-radius:99px}.files a:hover{background:#fff}
+footer{font-size:14px;color:#c4dad4;margin-top:36px}footer p+p{margin-top:8px}
+@media(max-width:1080px){.tool{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.res{grid-column:1/-1}#list{columns:2;column-gap:32px}#list li{break-inside:avoid}}
+@media(max-width:720px){.tool,.two,.story{grid-template-columns:minmax(0,1fr)}#list{columns:1}header a{display:none}.share div{grid-template-columns:74px minmax(0,1fr)}.mapbox{order:-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<section class="band deep" id="top"><div class="in">
+<header><b data-t="brand"></b><a href="#compare" data-t="n1"></a><a href="#finding" data-t="n2"></a><a href="#method" data-t="n3"></a><button class="pill" id="lang" type="button"></button></header>
+<h1 data-t="h1"></h1><p class="lead" data-t="lead"></p>
+<div class="tool">
+ <div><h2 data-t="start"></h2><div class="row" id="presets"></div>
+  <h2 data-t="weights"></h2><div id="sliders"></div>
+  <h2 data-t="limits"></h2>
+  <label class="ctl" for="size"><span><span data-t="size"></span><output id="sizeo"></output></span><input type="range" id="size" min="80" max="250" step="5"></label>
+  <label class="ctl" for="budget"><span><span data-t="budget"></span><output id="budgeto"></output></span><input type="range" id="budget" min="400000" max="3000000" step="50000"></label>
+  <label class="ctl" for="cut"><span><span data-t="cut"></span><output id="cuto"></output></span><input type="range" id="cut" min="8" max="30" step="1"></label>
+ </div>
+ <div class="mapbox"><svg id="map" role="group"></svg><p class="note" data-t="mapnote"></p></div>
+ <div class="res"><h2 data-t="match"></h2><div id="empty" hidden data-t="none"></div><ol id="list"></ol><p class="note" id="count" aria-live="polite"></p>
+  <button class="pill" id="copy" type="button" style="margin-top:12px"></button></div>
+</div></div></section>
+
+<section class="band" id="compare"><div class="in"><h2 data-t="cmp"></h2>
+<div class="pick"><label for="sa"><span data-t="first"></span><select id="sa"></select></label><label for="sb"><span data-t="second"></span><select id="sb"></select></label></div>
+<div class="two"><dl id="facts"></dl><div><h3 data-t="trend"></h3><svg id="chart" role="img"></svg><p style="font-size:14px;color:var(--soft)" data-t="trendnote"></p></div></div></div></section>
+
+<section class="band lime" id="finding"><div class="in"><h2 data-t="f1"></h2>
+<div class="big"><div><strong>+__CITY__%</strong><span data-t="fa"></span></div><div><strong>+__SAME__%</strong><span data-t="fb"></span></div></div>
+<p data-t="f2"></p>
+<div class="share"><div><span>H1 2024</span><i style="width:__C24__%">__C24__%</i></div><div><span>H1 2025</span><i style="width:__C25__%">__C25__%</i></div></div></div></section>
+
+<section class="band" id="method"><div class="in"><h2 data-t="m0"></h2><div class="story">
+<div><h3 data-t="m1"></h3><p data-t="m1p"></p><div class="pair" style="border:0;padding:0"><span><b>36</b><span data-t="moj"></span></span><span><b>3,607</b><span data-t="rega"></span></span></div></div>
+<div><h3 data-t="m2"></h3><p data-t="m2p"></p></div>
+<div><h3 data-t="m3"></h3><p data-t="m3p"></p></div>
+<div><h3 data-t="m4"></h3><p data-t="m4p"></p></div></div></div></section>
+
+<section class="band deep"><div class="in"><h2 data-t="l0"></h2><ul class="lim"><li data-t="l1"></li><li data-t="l2"></li><li data-t="l3"></li><li data-t="l4"></li></ul>
+<div class="files"><a href="recommendation.pdf" data-t="pdf"></a><a href="riyadh_homes_summary.pptx" data-t="ppt"></a><a id="repo" hidden data-t="code"></a></div>
+<footer><p data-t="by"></p><p><span data-t="src"></span> <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://github.com/civillizard/Saudi-Real-Estate-Data">civillizard/Saudi-Real-Estate-Data</a></p></footer></div></section>
+
+<script>
+{
+const D=__DATA__, REPO="__REPO__", $=i=>document.getElementById(i), NM=[24.8106152,46.5701815], DT=[24.6923969,46.6834325];
+const T={
+en:{brand:"Riyadh home finder",n1:"Compare districts",n2:"What I found",n3:"How I built it",lang:"العربية",h1:"Where should you buy an apartment in Riyadh?",lead:"Set what matters to you. The districts re-rank as you move the sliders, using official sales records.",
+start:"Start from a profile",weights:"What matters to you",limits:"Your limits",size:"Apartment size",budget:"Maximum price",cut:"Maximum distance",nolimit:"No limit",match:"Your best matches",none:"No district fits these limits. Raise the price, choose a smaller apartment or allow more distance.",
+mapnote:"Each dot is a district center. Numbers show your top ten, and faint dots fall outside your limits. Select a dot to compare it below. North is up, and the circles show your maximum distance from each point.",
+count:(n,t)=>`${n} of ${t} districts fit your limits. Each district must be within your maximum distance of downtown or New Murabba.`,copy:"Copy link to this result",copied:"Link copied",copyfail:"Copy the link from the address bar",
+w:["Close to downtown","Close to New Murabba","Low price","Many sales","Steady price"],p:["Balanced","Near new growth","Lowest price","Steady market"],
+cmp:"Compare two districts",first:"First district",second:"Second district",trend:"Average price per m² by quarter",trendnote:"Quarters with fewer than 10 sales are left out. Prices are averages weighted by area, not medians.",city:"All Riyadh",
+f:["Price per m²","Your apartment size","Change in one year","Sales, H1 2025","To downtown","To New Murabba","Quarterly price swings"],unk:"Unknown",sqm:"m²",km:"km",sar:v=>"SAR "+v,
+f1:"The city average hides most of the price rise",fa:"City average apartment price, H1 2024 to H1 2025",fb:"The same change, with the 2024 mix of districts held fixed",f2:"More sales took place in cheaper districts, and that pulled the average down while prices rose in {up} of {n} districts. The bars show the share of sales in districts cheaper than the 2024 city average.",
+m0:"The decisions behind the numbers",m1:"A complete column can still be wrong",m1p:"The Ministry of Justice file had a property type for every sale in early 2023. Comparing it with the real estate authority (REGA) exposed the problem, so I used REGA as the main source. Villas recorded in Riyadh, Q1 2023:",moj:"Ministry of Justice",rega:"REGA",
+m2:"Apartments, houses and land stay apart",m2p:"Land is priced per meter of plot and apartments per meter of floor. Mixing them would rank what was sold, not value. This page covers apartments only.",
+m3:"My first ranking was missing something",m3p:"It picked cheap districts on the edge of the city. The calculation was correct, but it ignored location. I added distance to downtown and to New Murabba, and An Nada rose from 19th to 2nd.",
+m4:"I tested the result before trusting it",m4p:"I ran 2,000 random weightings and {tests} alternative rules. For 2023, prices from the two sources differed by a typical {gap}% across {xn} districts.",
+l0:"What this can't tell you",l1:"District data ends in mid-2025, so check current listings.",l2:"Distances are straight lines, not driving times. Laban and Ash Shuhada have approximate locations.",l3:"Building age, quality, schools and services are not measured.",l4:"One year of price change is not a forecast, and this is not investment advice.",
+pdf:"One-page recommendation (PDF)",ppt:"Five-slide summary (PowerPoint)",code:"Code and method on GitHub",by:"Built by Faisal Alghusoon, software engineering student in Riyadh. Python, pandas, SQL and JavaScript.",src:"Data: Real Estate General Authority and Ministry of Justice, KSA Open Data License. Independent work, not an official publication."},
+ar:{brand:"دليل أحياء الرياض",n1:"قارن بين حيّين",n2:"أبرز نتيجة",n3:"كيف بنيته",lang:"English",h1:"أين تشتري شقتك في الرياض؟",lead:"حدّد ما يهمك، وسيتغير ترتيب الأحياء مباشرة مع كل تعديل، اعتمادًا على سجلات البيع الرسمية.",
+start:"ابدأ من خيار جاهز",weights:"ما الذي يهمك؟",limits:"حدودك",size:"مساحة الشقة",budget:"أعلى سعر",cut:"أقصى مسافة",nolimit:"بلا حد",match:"الأحياء الأنسب لك",none:"لا يوجد حي يناسب هذه الحدود. ارفع السعر أو اختر مساحة أصغر أو زد المسافة.",
+mapnote:"كل نقطة تمثل مركز حي. الأرقام تبيّن أفضل عشرة أحياء لك، والنقاط الباهتة خارج حدودك. اختر نقطة لمقارنة الحي في الأسفل. الشمال في الأعلى، والدائرتان توضحان أقصى مسافة من كل موقع.",
+count:(n,t)=>`عدد الأحياء المناسبة لحدودك: ${n} من ${t}. يجب أن يقع الحي ضمن أقصى مسافة من وسط المدينة أو من المربع الجديد.`,copy:"انسخ رابط هذه النتيجة",copied:"تم نسخ الرابط",copyfail:"انسخ الرابط من شريط العنوان",
+w:["القرب من وسط المدينة","القرب من المربع الجديد","انخفاض السعر","كثرة المبيعات","ثبات السعر"],p:["متوازن","قرب مناطق النمو","الأقل سعرًا","سوق مستقر"],
+cmp:"قارن بين حيّين",first:"الحي الأول",second:"الحي الثاني",trend:"متوسط سعر المتر المربع في كل ربع",trendnote:"لا تظهر الأرباع التي تقل مبيعاتها عن 10. الأسعار متوسطات مرجّحة بالمساحة وليست وسيطًا.",city:"كل الرياض",
+f:["سعر المتر المربع","سعر شقة بمساحتك","التغير خلال سنة","المبيعات، النصف الأول 2025","إلى وسط المدينة","إلى المربع الجديد","تذبذب السعر بين الأرباع"],unk:"غير معروف",sqm:"م²",km:"كم",sar:v=>v+" ريال",
+f1:"متوسط المدينة يخفي معظم ارتفاع الأسعار",fa:"تغير متوسط سعر الشقق في المدينة بين النصف الأول من 2024 والنصف الأول من 2025",fb:"التغير نفسه عند تثبيت توزيع المبيعات بين الأحياء كما كان في 2024",f2:"زادت حصة المبيعات في الأحياء الأرخص، فانخفض المتوسط العام رغم ارتفاع الأسعار في {up} من أصل {n} حيًا. يوضح الشريطان حصة المبيعات في الأحياء الأرخص من متوسط المدينة لعام 2024.",
+m0:"القرارات وراء الأرقام",m1:"قد يكون العمود مكتملًا وخاطئًا",m1p:"كان نوع العقار مسجلًا في ملف وزارة العدل لكل صفقة في أوائل 2023. لكن مقارنته ببيانات الهيئة العامة للعقار كشفت المشكلة، فاعتمدت على بيانات الهيئة مصدرًا رئيسيًا. عدد الفلل المسجلة في الرياض، الربع الأول 2023:",moj:"وزارة العدل",rega:"الهيئة العامة للعقار",
+m2:"لا خلط بين الشقق والمنازل والأراضي",m2p:"يُحسب سعر الأرض على مساحة القطعة، وسعر الشقة على مساحة البناء. الخلط بينهما يرتب الأحياء حسب نوع ما بيع فيها لا حسب القيمة. هذه الصفحة للشقق فقط.",
+m3:"ترتيبي الأول كان ناقصًا",m3p:"اختار أحياء رخيصة على أطراف المدينة. كان الحساب صحيحًا لكنه تجاهل الموقع. أضفت المسافة إلى وسط المدينة وإلى المربع الجديد، فانتقل حي الندى من المركز 19 إلى المركز 2.",
+m4:"اختبرت النتيجة قبل الاعتماد عليها",m4p:"جرّبت 2,000 توزيع عشوائي للأوزان و{tests} قاعدة بديلة. وفي 2023 كان الفرق المعتاد بين أسعار المصدرين {gap}% في {xn} حيًا.",
+l0:"ما لا تخبرك به هذه الصفحة",l1:"تنتهي بيانات الأحياء في منتصف 2025، فراجع العروض الحالية.",l2:"المسافات خطوط مستقيمة وليست زمن قيادة. موقعا لبن والشهداء تقريبيان.",l3:"لا تشمل البيانات عمر المبنى أو جودته أو المدارس أو الخدمات.",l4:"التغير خلال سنة واحدة ليس توقعًا للمستقبل، وهذه ليست نصيحة استثمارية.",
+pdf:"التوصية في صفحة واحدة (PDF، بالإنجليزية)",ppt:"ملخص في خمس شرائح (PowerPoint، بالإنجليزية)",code:"الكود والمنهجية على GitHub",by:"إعداد فيصل الغصون، طالب هندسة برمجيات في الرياض. باستخدام Python وpandas وSQL وJavaScript.",src:"البيانات: الهيئة العامة للعقار ووزارة العدل، رخصة البيانات المفتوحة السعودية. عمل مستقل وليس إصدارًا رسميًا."}};
+const PRE=[[20,20,30,15,15],[5,50,20,10,15],[10,10,60,10,10],[10,10,15,30,35]], LIM={size:140,budget:3000000,cut:15};
+let S={w:[...PRE[0]],...LIM,a:"An Nada",b:"Laban",l:"en"};
+try{const q=new URLSearchParams(location.hash.slice(1)),num=(k,el)=>{const v=+q.get(k);if(q.has(k)&&v>=+$(el).min&&v<=+$(el).max)S[k]=v};
+ const w=(q.get("w")||"").split("-").map(Number);if(w.length===5&&w.every(x=>x>=0&&x<=100))S.w=w;["size","budget","cut"].forEach(k=>num(k,k));for(const k of["a","b"])if(D.d.some(x=>x.en===q.get(k)))S[k]=q.get(k);if(q.get("l")==="ar")S.l="ar"}catch{}
+const t=()=>T[S.l],nm=d=>S.l==="ar"?d.ar:d.en,f0=v=>Math.round(v).toLocaleString("en-US"),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";"),ltr=s=>`<bdi dir="ltr">${s}</bdi>`;
+// 0 = worst, 100 = best among the districts being ranked; ties share the average rank (same rule as src/analyze.py)
+function pct(a,high){return a.map(v=>{let lo=0,eq=0;for(const x of a){if(high?x<v:x>v)lo++;else if(x===v)eq++}return a.length>1?(lo+(eq-1)/2)/(a.length-1)*100:100})}
+function rank(w,cut){const e=D.d.filter(d=>d.lat!==null&&Math.min(d.kd,d.kg)<=cut),c=[pct(e.map(d=>d.kd)),pct(e.map(d=>d.kg)),pct(e.map(d=>d.p)),pct(e.map(d=>d.s),1),pct(e.map(d=>d.v))],tot=w.reduce((x,y)=>x+y,0),sum=tot||5;if(!tot)w=[1,1,1,1,1]; // all sliders at zero = equal weights
+ return e.map((d,i)=>({d,s:c.reduce((z,k,j)=>z+k[i]*w[j],0)/sum})).sort((x,y)=>Math.abs(y.s-x.s)>1e-9?y.s-x.s:y.d.s-x.d.s)}
+window.rankDistricts=rank;
+let fit=[];
+function calc(){fit=rank(S.w,S.cut).filter(r=>S.budget>=3000000||r.d.p*S.size<=S.budget)}
+function pickd(en){if(en===S.a)return;S.b=S.a;S.a=en;draw()}
+function list(){$("empty").hidden=fit.length>0;$("list").innerHTML=fit.slice(0,10).map((r,i)=>`<li><button type="button" data-d="${esc(r.d.en)}" aria-pressed="${r.d.en===S.a}"><span class="n">${i+1}</span><span class="nm">${esc(nm(r.d))}</span><span class="pr">${t().sar(f0(Math.round(r.d.p*S.size/1000)*1000))}</span><span class="bar"><i style="width:${r.s.toFixed(1)}%"></i></span></button></li>`).join("");$("count").textContent=t().count(fit.length,D.d.length)}
+function map(){const m=$("map"),W=m.clientWidth||500,la0=24.475,la1=24.935,lo0=46.44,lo1=46.9,k=Math.cos(24.7*Math.PI/180),sc=W/((lo1-lo0)*k),H=(la1-la0)*sc,X=o=>(o-lo0)*k*sc,Y=a=>(la1-a)*sc,R=S.cut/111.2*sc;
+ m.setAttribute("viewBox",`0 0 ${W} ${H}`);m.style.height=H+"px";m.setAttribute("aria-label",t().match);
+ const top=new Map(fit.slice(0,10).map((r,i)=>[r.d.en,i+1])),ok=new Set(fit.map(r=>r.d.en)),box=[];
+ let h=`<defs><clipPath id="cp"><rect width="${W}" height="${H}" rx="10"/></clipPath></defs><g clip-path="url(#cp)"><rect width="${W}" height="${H}" fill="#053b33"/>`;
+ for(const p of[DT,NM])h+=`<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="${R}" fill="#0c6556" fill-opacity=".45"/>`;for(const p of[DT,NM])h+=`<circle cx="${X(p[1])}" cy="${Y(p[0])}" r="${R}" fill="none" stroke="#5fa193" stroke-dasharray="3 5"/>`;
+ const free=(x,y,w,hh)=>x>4&&x+w<W-4&&y>4&&y+hh<H-4&&!box.some(b=>x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+hh>b[1]);
+ const pts=D.d.filter(d=>d.lat!==null).map(d=>({d,x:X(d.lon),y:Y(d.lat),n:top.get(d.en),on:ok.has(d.en)}));
+ for(const q of pts){const r=q.n?13:6;box.push([q.x-r,q.y-r,2*r,2*r])}
+ const label=(x,y,r,s,sz,force)=>{const w=s.length*sz*.62+4,hh=sz*1.25;for(const[a,b]of[[x+r+4,y-hh/2],[x-r-4-w,y-hh/2],[x-w/2,y-r-hh-2],[x-w/2,y+r+2]])if(free(a,b,w,hh)){box.push([a,b,w,hh]);return`<text x="${a+w/2}" y="${b+hh*.76}" text-anchor="middle" font-size="${sz}"${force?' font-weight="700" style="fill:#ffb3a6"':""}>${esc(s)}</text>`}if(!force)return"";const a=Math.max(4,x-w/2),b=y-r-hh-6;box.push([a,b,w,hh]);return`<text x="${a+w/2}" y="${b+hh*.76}" text-anchor="middle" font-size="${sz}" font-weight="700" style="fill:#ffb3a6">${esc(s)}</text>`};
+ let lab="";[[DT,S.l==="ar"?"وسط المدينة":"Downtown"],[NM,S.l==="ar"?"المربع الجديد":"New Murabba"]].forEach(([p,s])=>{const x=X(p[1]),y=Y(p[0]);box.push([x-8,y-8,16,16]);h+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="#ff6f59" transform="rotate(45 ${x} ${y})"/>`;lab+=label(x,y,9,s,14,1)});
+ pts.sort((a,b)=>(a.n?1:0)-(b.n?1:0)||(b.n||0)-(a.n||0));for(const q of[...pts].filter(q=>q.n||q.d.en===S.a||q.d.en===S.b).sort((a,b)=>(a.n||99)-(b.n||99)))lab+=label(q.x,q.y,q.n?12:6,nm(q.d),13);
+ for(const q of pts){const sel=q.d.en===S.a||q.d.en===S.b;h+=`<g class="d" tabindex="0" role="button" data-d="${esc(q.d.en)}" aria-label="${esc(nm(q.d))}${q.n?", "+q.n:""}"><title>${esc(nm(q.d))} · ${esc(t().sar(f0(q.d.p)))} / ${t().sqm}</title><circle cx="${q.x}" cy="${q.y}" r="16" fill="transparent"/><circle class="c" cx="${q.x}" cy="${q.y}" r="${q.n?12:5.5}" fill="${q.n?"#e6f5c8":q.on?"#8fc4b7":"#3f7f73"}" ${sel?'stroke="#ff6f59" stroke-width="3"':""}/>${q.n?`<text x="${q.x}" y="${q.y+4.5}" text-anchor="middle" font-size="12.5" font-weight="700" style="fill:#00463c">${q.n}</text>`:""}</g>`}
+ m.innerHTML=h+`<g pointer-events="none">${lab}</g></g>`}
+function facts(){const a=D.d.find(x=>x.en===S.a),b=D.d.find(x=>x.en===S.b),L=t().f,km=v=>v===null?t().unk:ltr(v.toFixed(0))+" "+t().km,sg=v=>ltr((v>0?"+":"")+v.toFixed(1)+"%");
+ const rows=[[L[0],d=>t().sar(f0(d.p))],[`${L[1]} (${S.size} ${t().sqm})`,d=>t().sar(f0(Math.round(d.p*S.size/1000)*1000))],[L[2],d=>sg(d.g)],[L[3],d=>f0(d.s)],[L[4],d=>km(d.kd)],[L[5],d=>km(d.kg)],[L[6],d=>ltr("±"+d.v.toFixed(1)+"%")]];
+ $("facts").innerHTML=`<div class="hd"><dt></dt><dd class="a">${esc(nm(a))}</dd><dd class="b">${esc(nm(b))}</dd></div>`+rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1](a)}</dd><dd>${r[1](b)}</dd></div>`).join("");
+ for(const[i,k]of[["sa","a"],["sb","b"]]){$(i).innerHTML=[...D.d].sort((x,y)=>nm(x).localeCompare(nm(y),S.l)).map(d=>`<option value="${esc(d.en)}">${esc(nm(d))}</option>`).join("");$(i).value=S[k]}}
+function chart(){const c=$("chart"),W=c.clientWidth||600,H=330,l=52,r=14,top=30,bot=30,a=D.d.find(x=>x.en===S.a),b=D.d.find(x=>x.en===S.b),L=[[D.city,"#82938f",t().city],[b.q,"#c63d27",nm(b)],[a.q,"#0a6b5c",nm(a)]];
+ const mx=Math.ceil(Math.max(...L.flatMap(s=>s[0].filter(v=>v!==null)))/2000)*2000,X=i=>l+18+(W-l-r-36)*i/5,Y=v=>H-bot-(H-top-bot)*v/mx,st=mx>10000?4000:2000;c.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ let h="";for(let v=0;v<=mx;v+=st)h+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d5dedb"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${f0(v)}</text>`;
+ D.per.forEach((p,i)=>h+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${p.slice(5)} ${W<480?"’"+p.slice(2,4):p.slice(0,4)}</text>`);
+ for(const[s,col,n]of L){let path="",pen=0;s.forEach((v,i)=>{if(v===null){pen=0;return}path+=(pen?"L":"M")+X(i)+" "+Y(v);pen=1});h+=`<path d="${path}" fill="none" stroke="${col}" stroke-width="2.5"/>`+s.map((v,i)=>v===null?"":`<circle cx="${X(i)}" cy="${Y(v)}" r="4.5" fill="${col}" stroke="#fff" stroke-width="1.5"/><circle cx="${X(i)}" cy="${Y(v)}" r="16" fill="transparent"><title>${esc(n)}: ${f0(v)}</title></circle>`).join("")}
+ let x=l;[L[2],L[1],L[0]].forEach(s=>{const w=s[2].length*8+34;h+=`<circle cx="${x+5}" cy="10" r="5" fill="${s[1]}"/><text x="${x+15}" y="15" style="fill:#10211e">${esc(s[2])}</text>`;x+=w});
+ c.innerHTML=h;c.setAttribute("aria-label",`${t().trend}: ${nm(a)}, ${nm(b)}`)}
+function controls(){S.w.forEach((v,i)=>{$("w"+i).value=v;const sum=S.w.reduce((x,y)=>x+y,0);$("o"+i).textContent=Math.round(sum?v/sum*100:20)+"%"});for(const k of["size","budget","cut"])$(k).value=S[k];
+ $("sizeo").textContent=S.size+" "+t().sqm;$("budgeto").textContent=S.budget>=3000000?t().nolimit:t().sar(f0(S.budget));$("cuto").textContent=S.cut+" "+t().km;
+ document.querySelectorAll("#presets button").forEach((b,i)=>b.setAttribute("aria-pressed",PRE[i].join()===S.w.join()))}
+let timer;
+function save(){clearTimeout(timer);timer=setTimeout(()=>{try{history.replaceState(null,"","#"+link())}catch{}},250)}
+const link=()=>new URLSearchParams({w:S.w.join("-"),size:S.size,budget:S.budget,cut:S.cut,a:S.a,b:S.b,l:S.l}).toString();
+function draw(){calc();controls();list();map();facts();chart();save()}
+function words(){const x=t(),fill={up:D.f.up,n:D.f.n,tests:D.f.tests,gap:D.f.gap,xn:D.f.xn};document.documentElement.lang=S.l;document.documentElement.dir=S.l==="ar"?"rtl":"ltr";document.title=x.brand;
+ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=x[e.dataset.t].replace(/\{(\w+)\}/g,(_,k)=>fill[k]));$("lang").textContent=x.lang;$("lang").lang=S.l==="ar"?"en":"ar";$("copy").textContent=x.copy;
+ $("presets").innerHTML=x.p.map((p,i)=>`<button type="button" class="pill" data-p="${i}">${p}</button>`).join("");
+ $("sliders").innerHTML=x.w.map((w,i)=>`<label class="ctl" for="w${i}"><span><span>${w}</span><output id="o${i}"></output></span><input type="range" id="w${i}" min="0" max="100" step="5"></label>`).join("")}
+$("sliders").addEventListener("input",e=>{S.w[+e.target.id.slice(1)]=+e.target.value;draw()});
+$("presets").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.w=[...PRE[+b.dataset.p]];draw()}});
+for(const k of["size","budget","cut"])$(k).addEventListener("input",e=>{S[k]=+e.target.value;draw()});
+$("list").addEventListener("click",e=>{const b=e.target.closest("button");if(b){pickd(b.dataset.d);document.querySelector(`#list [data-d="${CSS.escape(b.dataset.d)}"]`)?.focus()}});
+$("map").addEventListener("click",e=>{const g=e.target.closest("g.d");if(g)pickd(g.dataset.d)});
+$("map").addEventListener("keydown",e=>{const g=e.target.closest("g.d");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickd(g.dataset.d);document.querySelector(`#map [data-d="${CSS.escape(g.dataset.d)}"]`)?.focus()}});
+for(const[i,k]of[["sa","a"],["sb","b"]])$(i).addEventListener("change",e=>{const o=k==="a"?"b":"a";if(e.target.value===S[o])S[o]=S[k];S[k]=e.target.value;draw()});
+$("lang").addEventListener("click",()=>{S.l=S.l==="ar"?"en":"ar";words();draw()});
+$("copy").addEventListener("click",async()=>{try{history.replaceState(null,"","#"+link());await navigator.clipboard.writeText(location.href);$("copy").textContent=t().copied}catch{$("copy").textContent=t().copyfail}setTimeout(()=>$("copy").textContent=t().copy,2000)});
+if(REPO){$("repo").href=REPO;$("repo").hidden=false}
+words();draw();let lastW=0;const ro=new ResizeObserver(()=>{if(innerWidth!==lastW){lastW=innerWidth;map();chart()}});ro.observe(document.body);document.fonts?.ready.then(()=>{map();chart()});
+}
+</script>
+</body></html>

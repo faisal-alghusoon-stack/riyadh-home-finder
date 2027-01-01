@@ -29,3 +29,5 @@
 | 25 | Locations come from OpenStreetMap and are saved in `data/reference/district_locations.csv` | Free with attribution, and the saved copy keeps results repeatable |
 | 26 | Laban and Ash Shuhada locations marked uncertain; Al Bayan left out | OpenStreetMap labels Laban's point as the old village, lists Ash Shuhada only as a park, and has no Al Bayan. Please review |
 | 27 | Laban scores first, but An Nada and Al Malqa lead the recommendation | Laban is on the west side, away from the growth area, with few sales and an uncertain map point |
+| 28 | The website is one static file in `docs/` | Free to host, loads fast and can't break like a server. Streamlit stays as the analyst's tool |
+| 29 | On the website, downtown and New Murabba have separate sliders, and the price limit hides districts without changing scores | Visitors can choose what location means to them, and the default still matches the report |

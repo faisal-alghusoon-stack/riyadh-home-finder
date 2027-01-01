@@ -44,6 +44,17 @@ def test_distance_is_right():
     assert locate.km(*locate.DOWNTOWN, locate.DOWNTOWN) == 0
 
 # Checks on the real outputs
+def test_website_ranks_exactly_like_python():
+    import json, re, shutil, subprocess
+    if not shutil.which("node"): pytest.skip("Node.js is not installed")
+    page = open("docs/index.html").read()
+    js = re.search(r"const D=(\{.*?\}), REPO=", page, re.S).group(1)
+    code = re.search(r"function pct.*?(?=window\.rankDistricts)", page, re.S).group(0)
+    w = analyze.WEIGHTS; five = [w["location"] * 50, w["location"] * 50, w["affordability"] * 100, w["activity"] * 100, w["stability"] * 100]
+    out = subprocess.run(["node", "-e", f"const D={js};{code};console.log(JSON.stringify(rank({five},{locate.MAX_KM}).map(r=>[r.d.en,r.s])))"], capture_output=True, text=True, check=True).stdout
+    site = dict(json.loads(out)); s = pd.read_csv("data/clean/district_summary.csv").query("property_type == 'Apartment' and ranked").set_index("district_en").value_score
+    assert set(site) == set(s.index) and all(site[k] == pytest.approx(s[k]) for k in site)
+
 def test_far_or_unlocated_districts_are_never_ranked():
     s = pd.read_csv("data/clean/district_summary.csv"); r = s[s.value_rank.notna()]
     assert r.km_nearest.le(locate.MAX_KM).all() and not s[s.lat.isna()].ranked.any()
