@@ -7,7 +7,7 @@ def main():
     db = Path("data/clean/riyadh_housing.db"); db.unlink(missing_ok=True)
     con = sqlite3.connect(db)
     for table, f in {"district_quarter": "data/clean/district_quarter.csv", "district_summary": "data/clean/district_summary.csv",
-                     "citywide_quarter": "data/clean/citywide_quarter.csv", "crosscheck": "reports/crosscheck_rega_moj.csv"}.items():
+                     "citywide_quarter": "data/clean/citywide_quarter.csv", "rent_quarter": "data/clean/rent_quarter.csv", "crosscheck": "reports/crosscheck_rega_moj.csv"}.items():
         d = pd.read_csv(f)
         for c in d.select_dtypes("bool"): d[c] = d[c].astype(int)
         d.to_sql(table, con, index=False)

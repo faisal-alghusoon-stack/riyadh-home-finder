@@ -15,3 +15,7 @@ MOJ,Missing or zero price or area,1,1,137989
 MOJ,Not labelled apartment (label exists only in 2023 Q1-Q3),131134,131134,6855
 MOJ,"Price per m2 outside 500-40,000 SAR",45,45,6810
 MOJ,Apartment size outside 40-400 m2,52,52,6758
+REGA rents,Outside Riyadh city,9813,132470,6216
+REGA rents,Not an apartment,5278,413306,938
+REGA rents,"Missing district, rent or number of contracts",0,0,938
+REGA rents,District has no home sales in this project (still counted in the city average),75,1805,863

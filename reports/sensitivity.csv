@@ -1,54 +1,57 @@
 property_type,district_en,value_rank,top10_share_pct
-Apartment,Al Izdihar,13.0,35.05
-Apartment,Al Hamra,15.0,15.55
-Apartment,Ar Raid,18.0,16.650000000000002
-Apartment,Ar Rawdah,11.0,46.75
-Apartment,Ar Rayyan,23.0,0.0
-Apartment,As Sulimaniyah,22.0,10.05
-Apartment,As Suwaidi,6.0,47.449999999999996
-Apartment,Ash Shifa,21.0,15.65
-Apartment,Ash Shuhada,24.0,4.3
-Apartment,As Sahafah,28.0,8.9
-Apartment,Al Arid,10.0,66.9
-Apartment,Al Aziziyah,20.0,18.099999999999998
-Apartment,Al Aqiq,17.0,15.15
-Apartment,Al Quds,16.0,0.6
-Apartment,Al Qairawan,12.0,23.5
-Apartment,Al Muhammadiyah,29.0,4.3
-Apartment,Al Malqa,3.0,81.39999999999999
-Apartment,King Faisal,26.0,0.75
-Apartment,Al Manar,4.0,74.75
-Apartment,An Nada,2.0,81.95
-Apartment,An Narjis,19.0,22.45
-Apartment,An Nuzhah,25.0,5.0
-Apartment,Al Wadi,14.0,22.35
-Apartment,Al Yasmin,5.0,86.45
-Apartment,Hittin,7.0,49.3
-Apartment,Dhahrat Laban,9.0,69.3
-Apartment,Qurtubah,8.0,81.89999999999999
-Apartment,Laban,1.0,93.0
-Apartment,Mughrizat,27.0,2.5
-House,Al Andalus,18.0,12.3
-House,Ar Rabwah,4.0,38.45
-House,Ar Rawdah,1.0,95.75
-House,Az Zahrah,17.0,25.0
-House,As Sulimaniyah,12.0,32.85
-House,As Suwaidi,9.0,38.1
-House,Ash Shifa,16.0,30.0
-House,As Safa,19.0,20.95
-House,Al Arid,7.0,79.25
-House,Al Aziziyah,2.0,89.05
-House,Al Olaya,3.0,70.85000000000001
-House,Al Qairawan,23.0,0.05
-House,Al Muhammadiyah,24.0,9.3
-House,Al Malaz,14.0,9.15
-House,Al Malqa,8.0,70.75
-House,King Faisal,13.0,16.7
-House,An Narjis,15.0,67.15
-House,An Nasim Al Gharbi,10.0,60.85
-House,Al Yasmin,21.0,23.200000000000003
-House,Hittin,20.0,14.099999999999998
-House,Dhahrat Laban,6.0,72.05
-House,Irqah,22.0,5.2
-House,Qurtubah,5.0,82.65
-House,Laban,11.0,36.3
+Apartment,Ishbiliyah,27.0,9.805
+Apartment,Al Izdihar,10.0,42.225
+Apartment,Al Hamra,12.0,18.73
+Apartment,Ar Raid,16.0,20.635
+Apartment,Ar Rawdah,8.0,40.425
+Apartment,Ar Rayyan,25.0,0.0
+Apartment,As Sulimaniyah,19.0,17.76
+Apartment,As Suwaidi,2.0,54.87499999999999
+Apartment,Ash Shifa,23.0,17.580000000000002
+Apartment,Ash Shuhada,21.0,6.145
+Apartment,As Sahafah,31.0,7.829999999999999
+Apartment,Al Arid,22.0,36.17
+Apartment,Al Aziziyah,20.0,19.33
+Apartment,Al Aqiq,15.0,16.555
+Apartment,Al Quds,14.0,1.3299999999999998
+Apartment,Al Qairawan,18.0,2.62
+Apartment,Al Muhammadiyah,30.0,7.470000000000001
+Apartment,Al Malqa,5.0,76.66
+Apartment,King Faisal,28.0,0.86
+Apartment,Al Manar,6.0,73.95
+Apartment,Al Munsiyah,17.0,39.72
+Apartment,An Nada,1.0,86.565
+Apartment,An Narjis,29.0,18.18
+Apartment,An Nuzhah,24.0,7.925
+Apartment,Al Wadi,9.0,36.155
+Apartment,Al Yasmin,4.0,82.44
+Apartment,Al Yarmuk,13.0,48.335
+Apartment,Hittin,7.0,52.205
+Apartment,Qurtubah,11.0,74.25
+Apartment,Laban,3.0,79.03999999999999
+Apartment,Mughrizat,26.0,4.2299999999999995
+House,Ishbiliyah,20.0,18.9
+House,Al Andalus,16.0,11.76
+House,Ar Rabwah,8.0,17.7
+House,Ar Rawdah,1.0,90.45
+House,Az Zahrah,12.0,23.945
+House,As Sulimaniyah,5.0,34.510000000000005
+House,As Suwaidi,6.0,40.18
+House,Ash Shifa,14.0,27.139999999999997
+House,As Safa,17.0,21.965
+House,Al Arid,15.0,65.845
+House,Al Aziziyah,2.0,91.425
+House,Al Olaya,3.0,72.64
+House,Al Qairawan,25.0,0.005
+House,Al Muhammadiyah,22.0,14.445
+House,Al Malaz,18.0,5.53
+House,Al Malqa,7.0,70.99
+House,King Faisal,11.0,18.285
+House,Al Munsiyah,10.0,73.28
+House,An Narjis,19.0,63.934999999999995
+House,Al Yasmin,21.0,26.645000000000003
+House,Al Yarmuk,13.0,47.349999999999994
+House,Hittin,23.0,13.965
+House,Irqah,24.0,7.03
+House,Qurtubah,9.0,69.26
+House,Laban,4.0,72.82

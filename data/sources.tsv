@@ -1,26 +1,29 @@
-2293	7b42b89688eb60d5004df9b9a6bdcc5446d1de12	DISCLAIMER.md
-4540	6569c79afadfc62562484914f34cc588fd8e5495	LICENSE-DATA.md
-10257	fd75bed64cbb10cb04add844273cbecd6d82d835	docs/ASSET_TYPE_AUDIT.md
-15635	f8d31503fa7f0d50d911e3ebe0923967f380d602	docs/DATA_DICTIONARY.md
-8412	96fdcd1b5aeff790e2cddd8b014073dcb16a02c6	docs/REFERENCE_NUMBER_AUDIT.md
-7224713	0a6b640bf30a932fd6e111512d4058510bee51f1	moj/sales/MOJ-Sales-2023-Q1.csv
-5575645	62e33dcc00515d875b6556ff487a644fc8aa7989	moj/sales/MOJ-Sales-2023-Q2.csv
-6912050	cd9b8a5b62dc8c93ab69e96253f762d601c5f191	moj/sales/MOJ-Sales-2023-Q3.csv
-6837074	e0c4160c00402fbf8ee7cb1e42f87462bf9c1301	moj/sales/MOJ-Sales-2023-Q4.csv
-7737267	ae1feff35f6f4e22dbd74e8ae73636c20e04e200	moj/sales/MOJ-Sales-2024-Q1.csv
-6332354	b62ec3a698ef1c052fb65672b7bafc3015ba999f	moj/sales/MOJ-Sales-2024-Q2.csv
-9015835	adeabef637285f4540d3b08cdcdcd7284637e50f	moj/sales/MOJ-Sales-2024-Q3.csv
-9548541	5e0d07d2dbd73ac1e9cf21424901577c5050634b	moj/sales/MOJ-Sales-2024-Q4.csv
-8629226	5ff68343e96692313d660669d05311feb4e408fe	moj/sales/MOJ-Sales-2025-Q1.csv
-5653283	7bed95d15d0317ea15d39c6bf8c413e31a48bc73	moj/sales/MOJ-Sales-2025-Q2.csv
-6521815	9d441a3c52c28e9513624451d56255a07a2a8cd9	moj/sales/MOJ-Sales-2025-Q3.csv
-4132808	cddc6d3df2532aca37e6fca7eca67e50095f2db9	rega/quarter-report-SI.csv
-72701	dfdf53cd0fd98f78bc9bb983d7033c98bd6f9ebf	rega/quarterlies/sales/Sales-transaction-indicators-in-Riyadh-1st-Q-2024.csv
-70189	c7ace34a526dfee58791978bb31ab7e33139638a	rega/quarterlies/sales/Sales-transaction-indicators-in-Riyadh-2nd-Q-2024.csv
-319405	3c041d2058af33d705d012dcbcd7fc3d06181b98	rega/quarterlies/sales/Sales-transaction-indicators-in-Riyadh-2nd-Q-2025.csv
-114785	ebc06d94ea5fd1891d26cf5ecf3f5f57d7df7594	rega/quarterlies/sales/Sales-transaction-indicators-in-Riyadh-3rd-Q-2025.csv
-73920	f2c449b4d759ed0c3a7814d61d8545c6a239d680	rega/quarterlies/sales/Sales-transaction-indicators-in-Riyadh-3rdQ-2024.csv
-74135	eb848b856aeef302a31c7cc9d128e225e3ce553b	rega/quarterlies/sales/Sales-transaction-indicators-in-Riyadh-4th-Q-2024.csv
-6070	0c10dab777082675c556ee29a5302cf97d8754e0	rega/quarterlies/sales/Sales-transaction-indicators-in-Riyadh-4th-Q-2025.csv
-372201	1ea0e76924f890e377a181baed4388ac51d9fc67	rega/quarterlies/sales/Sales-transaction-indicators-in-Riyadh-Q1-2025.csv
-7012	af85aec747c4afdafadb2c6cc0423650d3938f8b	rega/quarterlies/sales/Sales-transaction-indicators-in-Riyadh-Q1-2026.csv
+file	bytes	sha256	publisher	dataset	resource
+rega/Sales-transaction-indicators-in-Riyadh-1st-Q-2024.csv	72701	eaf28aaa8d2d1d455ea0b20867dce28e25ce69e96d89ae099e57df1a654f623d	Real Estate General Authority	e2e09ba3-bb28-42ee-9f67-0e32896e4c87	146e56c3-ed2c-4f6f-999d-4070a08efe3b
+rega/Sales-transaction-indicators-in-Riyadh-2nd-Q-2024.csv	70189	3a2d6d4959b0a0a2cb326260fd066d3c7846a0ea4b1a2b49fa596c510fe92904	Real Estate General Authority	bb54e25d-2d9d-486d-a9df-bd65ec6e26bf	3703f471-10f9-4d7b-9632-a18d6c610b26
+rega/Sales-transaction-indicators-in-Riyadh-2nd-Q-2025.csv	313998	9ef77781ba2086691087596c6de7572ac935d4d09f3a1dcbe19290382c1031ba	Real Estate General Authority	b480329e-15c4-4329-ae68-d9d86a78f48c	c8286efe-049a-4c79-a96c-edb7d2887595
+rega/Sales-transaction-indicators-in-Riyadh-3rd-Q-2025.csv	112611	0113c1770bb230dcf62efe0ff3e8b395a28f912c0263e75193926a06e101c214	Real Estate General Authority	b748181e-4c9f-4521-8144-1f48f7cb945c	c71773dd-0138-4fb8-bf46-a3902bf79321
+rega/Sales-transaction-indicators-in-Riyadh-3rdQ-2024.csv	73920	544424c083b93c25ee795f6d1646d29d24175c5c53e508f9630f2b743ddcbde9	Real Estate General Authority	35fb4e47-4beb-4912-bac2-07999d0349d8	7901c601-dc90-4481-a2db-0c2cd32ba47a
+rega/Sales-transaction-indicators-in-Riyadh-4th-Q-2024.csv	74135	2595c7cd8c53c7c1e3923c0540ee31db5e7e46687ada3ae4b119019afdb2251c	Real Estate General Authority	c5dc1cbf-b299-44f5-9089-a7cd23e72612	c22d6eaf-1f9d-40ff-9267-6b9740b8c048
+rega/Sales-transaction-indicators-in-Riyadh-4th-Q-2025.csv	6070	fca6f385492afc8170065b5db02d7e6462f6d16b951e2c8bf564dee92106516f	Real Estate General Authority	deb90b4c-6538-4aad-90c3-3a9f1619a838	2138f51b-3fa3-4dff-b370-56073f14cacf
+rega/Sales-transaction-indicators-in-Riyadh-Q1-2025.csv	364478	8ed50f181c04494151f15b4e2dc050e8ee72ea90c494b7f2a52573c13eaf3af0	Real Estate General Authority	c8ae6fea-4f68-436a-accc-2d83d14f0cd4	924499c9-0053-4d5e-87f5-c7eebadfd3a9
+rega/Sales-transaction-indicators-in-Riyadh-Q1-2026.csv	7012	1ff4feac751d9e16cc50d6213454758c414775e8705ebab3ac6fb4782d5ebe26	Real Estate General Authority	05cc087e-7151-42b2-8fbe-6e41e5813201	ff42ed7a-ea6e-46a3-9be1-474b570d0c19
+rega/quarter-report-SI.csv	4132808	6d28ae480b6764caf10533f4ad0b9f4d7abe03139855fe9db3cfcb8abed0836f	Real Estate General Authority	ab6a0bda-431f-4851-bc06-230f4229e51f	1d7e8583-7271-4b0e-8839-5b5e4232104d
+rent/Rental-indicators-in-Riyadh-region-1st-Q-2025.csv	269785	d96fa2a8d0186da7dbb854f2784a9051540af8580f53c71382a64fee0d2415d4	Real Estate General Authority	8005955b-3e97-445e-9698-fe61d10f110c	e553e892-10b7-4356-b722-838489886949
+rent/Rental-indicators-in-Riyadh-region-1st-Q-2026.csv	296033	465e34ff949a1ee139d931374aa1910026c686f6e149777abe6a42e077812fb0	Real Estate General Authority	2dde7e8c-db79-4aec-be4e-37cef64c1d4d	40783b1a-beff-4687-b863-4a101fdee3b1
+rent/Rental-indicators-in-Riyadh-region-2nd-Q-2025.csv	247870	ca7b4c399573ee3e1347c1de1e79742ba40ef4bce4885ab7698d977bf34d569f	Real Estate General Authority	36e0a103-7a72-4265-8d41-439354e456a9	8ae6a50d-5a41-4234-96ad-b6615867ed0b
+rent/Rental-indicators-in-Riyadh-region-3rd-Q-2025.csv	238380	a58199a3f33f9d350fcdb2d1d5a4fbbbe6ecd7bc77ffaec1c28a7147599fe279	Real Estate General Authority	e7953e74-57ed-4c85-a93d-b59531559d0f	9cf67e89-9314-4d19-9333-6b560977eb0c
+rent/Rental-indicators-in-Riyadh-region-4th-Q-2025.csv	286789	037eafb9526a3beb38d953c27bf0271c60d142b388cbbfd07dd34272d8b654f6	Real Estate General Authority	4c6600e6-3c11-475c-aff6-350260606c81	7d87d8ac-1bf0-4630-b279-781bc6c64571
+moj/MOJ-Sales-2023-Q1.csv	7224713	9202daf6c951252a88c0702e152e23cc1d11dab14eaeba067a41695f97d5cd6c	Ministry of Justice	ed818df9-71ec-4cd7-99ea-8613405e9684	c1c42fc6-74ae-468f-bee4-142b587a30b6
+moj/MOJ-Sales-2023-Q2.csv	5575645	bb79c8500b0d9f9d165c8be8bded851d37063384b6bda197faeff63f65b48822	Ministry of Justice	35840b98-250d-4e50-bc8a-b561aa3de026	1f79755e-ba64-4d43-a015-f7030fb634bf
+moj/MOJ-Sales-2023-Q3.csv	6912050	614953b99e92ac70e2089519a34c5132d78b75df077c57f760a1cf2334553fc7	Ministry of Justice	a530f315-f5b7-4693-9d12-e46c7208cb18	445d6982-3b87-4ce3-aaed-0d2687fd262f
+moj/MOJ-Sales-2023-Q4.csv	6837074	f1472143f5e3fa4aa3d85bf7d7dd06cf21230229fcfb79a45ee6266a955bc1b6	Ministry of Justice	e0e477d7-753d-4fee-98de-a474987079e6	b9df9302-e8ad-43e8-9ce1-3fafc6cf20d9
+moj/MOJ-Sales-2024-Q1.csv	7737267	9a75ed611f68abef249cdab9c48bcb6a8f82e90225385e16976fe6a6854f18e0	Ministry of Justice	bb9624d4-17f1-446e-b14b-44604f9939d0	6d9534ac-7ce6-4ce0-b24d-bfb8b85684d6
+moj/MOJ-Sales-2024-Q2.csv	6332354	ec63e815af6d02285bd993989996afcc099fb494c8d0051bfc27c842d775c68c	Ministry of Justice	ec57c751-35c1-457c-b770-1b912bb0c705	e8b31293-b9c8-4587-8c02-3a6ef4993e04
+moj/MOJ-Sales-2024-Q3.csv	9015835	ebe150d3fca4dd43e69e3e5825182dc0c2378ea0abbdbb540b63985d9f1eac83	Ministry of Justice	b6ee330e-9bb0-4174-ad94-42dd27faadf0	ae3adc2d-63d8-45f1-bc91-67509b5ce3a3
+moj/MOJ-Sales-2024-Q4.csv	9548541	f7a12d5d4708566af287bde6cb0f9b34076da9b72cfcf7d36ec4286c6638c9bd	Ministry of Justice	65b73189-cd27-4afa-9afd-b3a62ccdafaa	03a04085-293a-4c7a-af05-93cabc3d4e0e
+moj/MOJ-Sales-2025-Q1.csv	8629226	1791ffb992ba7790b8ff541c6adc52b70b1fa5e0bdbe95a480e228e25b0b4f79	Ministry of Justice	0fd9a088-8bd9-4d8a-8d69-63eac103238d	5121cedb-4ce3-4628-b09f-d53b1d651471
+moj/MOJ-Sales-2025-Q2.csv	5653283	de0d53a171a05f4af6a15817df15b3239e1f5d337fedf44c80af76d2ff828b97	Ministry of Justice	ad218919-2014-4917-a85d-d4ec1a43c050	99eb8144-610d-4460-9d4d-54372a659c23
+moj/MOJ-Sales-2025-Q3.csv	6521815	37388aebd1bdb7e31d80c6316867c3ba04121fb70deefd5c310aa6397b2dee5a	Ministry of Justice	5948497a-d84f-45a4-944c-50c59cff9629	0c60620f-fc62-4994-8bbb-b25bc79ee74a
+places/Mosques-in-Riyadh-with-coordinates.xlsx	359267	7bd49ddce269f31c3289ac2d02d60700d942b7df54b4ec2d98e07af90208af04	Ministry of Islamic Affairs, Dawah and Guidance	7933954d-7fe8-422c-b6b9-f45684086123	904fc43a-d244-4c7b-ac3b-fb1d69f9728f
+places/Metro-stations-EN.csv	12783	6f73068048451e13fd058027a5ea730c7caa0b35aa784c9b6747fbd05aef8827	Royal Commission for Riyadh City	a35a3df9-57d5-4a2f-af05-2b196e6c88d7	35c1351b-182c-470d-8425-7198eeb11fa1

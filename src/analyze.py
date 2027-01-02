@@ -4,8 +4,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import numpy as np
 import pandas as pd
-from load_raw import norm_ar
-from locate import add_location, MAX_KM
+from load_raw import load_mosques, norm_ar
+from locate import add_location, place, same_place, DOWNTOWN, MAX_KM, NEW_MURABBA
 
 MIN_SALES = 30
 H1_2024, H1_2025 = ["2024-Q1", "2024-Q2"], ["2025-Q1", "2025-Q2"]
@@ -16,6 +16,8 @@ NO_LOCATION = {"affordability": 0.50, "activity": 0.25, "stability": 0.25}     #
 MAX_SIZE_CHANGE = 20     # percent; beyond this, different homes were sold, so price change is not like for like
 OTHER_WEIGHTS = {"Equal weights": (.25, .25, .25, .25), "Location matters most": (.55, .25, .10, .10),
                  "Price matters most": (.25, .50, .125, .125), "Activity matters most": (.30, .20, .35, .15), "Stability matters most": (.30, .20, .15, .35)}
+RENT_THEN, RENT_NOW = ["2025-Q1"], ["2026-Q1"]      # same season, one year apart; the newest district figures of any kind
+SHORTLIST_RANK, SHORTLIST_SHARE = 5, 75     # top five by score, and still in the top ten in at least 75% of random weightings
 KEYS = ["property_type", "district_ar", "district_en"]
 
 def pooled(d, periods, suffix):
@@ -62,9 +64,23 @@ def summarize(q):
     s["like_for_like"] = s.enough_sales & s.size_change_pct.abs().le(MAX_SIZE_CHANGE)
     return s
 
+def average_rent(r, periods):
+    """Average yearly rent per m2, weighted by contracts, and the number of contracts."""
+    g = r[r.period.isin(periods)].assign(total=lambda x: x.rent_m2 * x.contracts).groupby("district_ar")[["total", "contracts"]].sum()
+    return g.total / g.contracts, g.contracts
+
+def add_rent(s, r):
+    """Years of rent = sale price per m2 / yearly rent per m2, both for H1 2025. Apartments only. Lower means cheaper to buy than to rent."""
+    s = s.copy(); apt = s.property_type.eq("Apartment"); rent, n = average_rent(r, H1_2025)
+    s["rent_m2_h1_2025"], s["rent_contracts_h1_2025"] = s.district_ar.map(rent.where(n >= MIN_SALES)).where(apt), s.district_ar.map(n).where(apt)
+    s["years_of_rent"] = s.price_m2_h1_2025 / s.rent_m2_h1_2025
+    (then, a), (now, b) = average_rent(r, RENT_THEN), average_rent(r, RENT_NOW)
+    s["rent_change_pct"] = s.district_ar.map(((now / then - 1) * 100).where((a >= MIN_SALES) & (b >= MIN_SALES))).where(apt)
+    return s
+
 def location_score(g):
-    """Average of two 0-100 ranks: closeness to downtown and closeness to the growth side."""
-    return (pct_rank(g.km_downtown, False) + pct_rank(g.km_growth, False)) / 2
+    """Average of two 0-100 ranks: closeness to downtown and closeness to KAFD."""
+    return (pct_rank(g.km_downtown, False) + pct_rank(g.km_kafd, False)) / 2
 
 def parts(g):
     return pd.DataFrame({"location": location_score(g), "affordability": pct_rank(g.price_m2_h1_2025, False),
@@ -73,7 +89,7 @@ def parts(g):
 def total(p, w): return sum(p[k] * v for k, v in w.items()).round(9)      # rounding keeps exact ties exact
 
 def score(s):
-    """Rank only districts with enough data that are within 15 km of downtown or the growth side."""
+    """Rank only districts with enough data that are within 15 km of downtown or KAFD."""
     s = s.copy(); s["ranked"] = s.enough_data & s.km_nearest.le(MAX_KM); out = []
     for _, g in s.groupby("property_type"):
         g = g.copy(); p = parts(g[g.ranked]); g[list(WEIGHTS)] = p
@@ -84,26 +100,44 @@ def score(s):
         out.append(g)
     return pd.concat(out, ignore_index=True)
 
-def sensitivity(s, trials=2000, top=10):
+def sensitivity(s, trials=20000, top=10):      # 20,000, because with 2,000 Al Malqa could miss the 75% shortlist limit by chance
     """How often does each district stay in the top 10 when the weights, cutoff or location rule change?"""
     rng = np.random.default_rng(42); rows, sets = [], []
     for t, g in s[s.ranked].groupby("property_type"):
         X = g[list(WEIGHTS)].to_numpy(); W = rng.dirichlet([1] * len(WEIGHTS), trials)
-        r = pd.DataFrame(X @ W.T).rank(ascending=False, method="min")
-        rows.append(g[["property_type", "district_en", "value_rank"]].assign(top10_share_pct=(r <= top).mean(axis=1).to_numpy() * 100))
+        v = X @ W.T; inside = v >= np.sort(v, axis=0)[-top]      # at or above the 10th best score in each trial
+        rows.append(g[["property_type", "district_en", "value_rank"]].assign(top10_share_pct=inside.mean(axis=1) * 100))
         base = set(g.nsmallest(top, "value_rank").district_en)
         def add(name, d, v):
             best = d.assign(v=np.round(v, 9)).sort_values(["v", "sales_h1_2025"], ascending=False).head(top).district_en.tolist()
-            sets.append(dict(property_type=t, test=name, districts=len(d), top10_kept=len(base & set(best)), top3=", ".join(best[:3])))
+            sets.append(dict(property_type=t, test=name, districts=len(d), top10_kept=len(base & set(best)), top10=", ".join(best)))
         for name, w in OTHER_WEIGHTS.items(): add(name, g, X @ np.array(w))
+        add("No steady-price part", g, X @ np.array([w if k != "stability" else 0 for k, w in WEIGHTS.items()]))
         add("Trend removed from stability", g, total(parts(g).assign(stability=pct_rank(g.price_variation_detrended_pct, False)), WEIGHTS))
         add("Location = nearest of the two places", g, total(parts(g).assign(location=pct_rank(g.km_nearest, False)), WEIGHTS))
-        add("Location = total distance to both", g, total(parts(g).assign(location=pct_rank(g.km_downtown + g.km_growth, False)), WEIGHTS))
+        add("Location = total distance to both", g, total(parts(g).assign(location=pct_rank(g.km_downtown + g.km_kafd, False)), WEIGHTS))
         full = s[s.property_type.eq(t) & s.enough_data & s.km_nearest.notna()]
         for cut in (12, 18, None):
             d = full[full.km_nearest.le(cut)] if cut else full
             add(f"Cutoff {cut} km" if cut else "No cutoff", d, total(parts(d), WEIGHTS))
+        for name, hub in {"New Murabba instead of KAFD": NEW_MURABBA, "Distance to downtown only": DOWNTOWN}.items():
+            d = place(full, hub); d = d[d.km_nearest.le(MAX_KM)]; add(name, d, total(parts(d), WEIGHTS))
+        if g.years_of_rent.notna().all(): add("Price compared with rent instead of price", g, total(parts(g).assign(affordability=pct_rank(g.years_of_rent, False)), WEIGHTS))
     return pd.concat(rows, ignore_index=True), pd.DataFrame(sets)
+
+def shortlist(s, sens):
+    """The clear recommendations: high score, and not dependent on one set of weights. Apartments only."""
+    share = sens[sens.property_type.eq("Apartment")].set_index("district_en").top10_share_pct
+    return s.property_type.eq("Apartment") & s.value_rank.le(SHORTLIST_RANK) & s.district_en.map(share).ge(SHORTLIST_SHARE)
+
+def rent_facts(s, city, q):
+    """Do the fastest-rising districts also cost the most compared with rent?"""
+    a = s[s.property_type.eq("Apartment") & s.like_for_like & s.years_of_rent.notna()].sort_values("price_change_pct", ascending=False)
+    c = city.set_index("period"); h = c.loc[H1_2025]; rent = float((h.rent_m2 * h.contracts).sum() / h.contracts.sum())
+    sold = q[q.property_type.eq("Apartment") & q.period.isin(H1_2025)]
+    return dict(city_rent_m2=rent, rented_size_m2=float((h.avg_size_m2 * h.contracts).sum() / h.contracts.sum()), sold_size_m2=float(sold.total_area_m2.sum() / sold.sales.sum()), contracts_h1_2025=int(h.contracts.sum()), city_change_pct=float((c.rent_m2[RENT_NOW[0]] / c.rent_m2[RENT_THEN[0]] - 1) * 100),
+                fastest10_years=float(a.years_of_rent.head(10).mean()), other_years=float(a.years_of_rent.iloc[10:].mean()), other_districts=len(a) - 10, other_change_pct=float(a.price_change_pct.iloc[10:].mean()),
+                corr_growth_years=float(a.price_change_pct.rank().corr(a.years_of_rent.rank())))
 
 def gap_pct(moj, rega): return (moj / rega - 1) * 100      # positive = MOJ is higher
 
@@ -148,12 +182,14 @@ def same_districts(g):
 
 def main():
     q = pd.read_csv("data/clean/district_quarter.csv")
-    s = score(add_location(summarize(q))); s.to_csv("data/clean/district_summary.csv", index=False)
-    sens, sets = sensitivity(s); sens.to_csv("reports/sensitivity.csv", index=False); sets.to_csv("reports/sensitivity_schemes.csv", index=False)
+    s = score(add_rent(add_location(summarize(q)), pd.read_csv("data/clean/rent_quarter.csv")))
+    sens, sets = sensitivity(s); s["shortlisted"] = shortlist(s, sens); s.to_csv("data/clean/district_summary.csv", index=False); sens.to_csv("reports/sensitivity.csv", index=False); sets.to_csv("reports/sensitivity_schemes.csv", index=False)
     x = crosscheck(); x.to_csv("reports/crosscheck_rega_moj.csv", index=False)
     c = citywide(q); c.to_csv("data/clean/citywide_quarter.csv", index=False)
     facts = {"crosscheck": {"districts": len(x), "median_abs_diff_pct": float(x.difference_pct.abs().median()),
-              "max_abs_diff_pct": float(x.difference_pct.abs().max()), "correlation": float(x.moj_avg_price_m2.corr(x.rega_avg_price_m2))}}
+              "max_abs_diff_pct": float(x.difference_pct.abs().max()), "correlation": float(x.moj_avg_price_m2.corr(x.rega_avg_price_m2))},
+             "rent": rent_facts(s, pd.read_csv("data/clean/rent_city_quarter.csv"), q),
+             "laban": {"within_1km_pct": same_place("لبن", "ظهرة لبن")}, "places": {"mosques": len(load_mosques())}}
     mix = mix_effect(s)
     for t, g in s.groupby("property_type"):
         a, b = (q[q.property_type.eq(t) & q.period.isin(p)] for p in (H1_2024, H1_2025))

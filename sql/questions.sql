@@ -13,7 +13,7 @@ WHERE a.year = '2024' AND b.year = '2025';
 
 -- Q2. Which districts offer the best value for apartment buyers, counting location?
 SELECT CAST(value_rank AS INT) AS rank, district_en, district_ar, ROUND(value_score, 1) AS value_score,
-       ROUND(km_downtown, 1) AS km_to_downtown, ROUND(km_growth, 1) AS km_to_growth_side, CAST(rank_without_location AS INT) AS rank_without_location,
+       ROUND(km_downtown, 1) AS km_to_downtown, ROUND(km_kafd, 1) AS km_to_kafd, CAST(rank_without_location AS INT) AS rank_without_location,
        ROUND(price_m2_h1_2025) AS price_m2, sales_h1_2025 AS sales, ROUND(price_variation_pct, 1) AS price_variation_pct
 FROM district_summary
 WHERE property_type = 'Apartment' AND ranked = 1
@@ -26,13 +26,14 @@ FROM district_summary
 WHERE property_type = 'Apartment' AND like_for_like = 1
 ORDER BY growth_rank LIMIT 10;
 
--- Q4. Which districts are both cheaper than the median district and growing faster than it?
-WITH e AS (SELECT * FROM district_summary WHERE property_type = 'Apartment' AND like_for_like = 1),
-     p AS (SELECT price_m2_h1_2025 AS v FROM e ORDER BY v LIMIT 1 OFFSET (SELECT COUNT(*) / 2 FROM e)),
-     g AS (SELECT price_change_pct AS v FROM e ORDER BY v LIMIT 1 OFFSET (SELECT COUNT(*) / 2 FROM e))
-SELECT district_en, ROUND(price_m2_h1_2025) AS price_m2, ROUND(price_change_pct, 1) AS price_change_pct, sales_h1_2025
-FROM e WHERE price_m2_h1_2025 < (SELECT v FROM p) AND price_change_pct > (SELECT v FROM g)
-ORDER BY price_change_pct DESC;
+-- Q4. Do the fastest-rising districts also cost the most compared with rent?
+WITH g AS (
+  SELECT price_change_pct, years_of_rent, NTILE(4) OVER (ORDER BY price_change_pct DESC) AS growth_group
+  FROM district_summary
+  WHERE property_type = 'Apartment' AND like_for_like = 1)
+SELECT growth_group AS growth_group_1_is_fastest, COUNT(*) AS districts,
+       ROUND(AVG(price_change_pct), 1) AS average_price_change_pct, ROUND(AVG(years_of_rent), 1) AS average_years_of_rent
+FROM g GROUP BY growth_group ORDER BY growth_group;
 
 -- Q5. In which districts did apartment prices fall?
 SELECT district_en, ROUND(price_change_pct, 1) AS price_change_pct, sales_h1_2024, sales_h1_2025
@@ -48,12 +49,14 @@ WITH r AS (SELECT district_en, sales_h1_2025 AS sales,
 SELECT n AS rank, district_en, sales, ROUND(share, 1) AS share_pct, ROUND(SUM(share) OVER (ORDER BY n), 1) AS running_share_pct
 FROM r WHERE n <= 10;
 
--- Q7. What would a typical 140 m2 apartment cost in the ten best-value districts?
-SELECT district_en, ROUND(price_m2_h1_2025 * 140, -3) AS price_140m2_sar,
-       ROUND(avg_size_h1_2025) AS average_size_sold_m2
-FROM district_summary
-WHERE property_type = 'Apartment' AND value_rank <= 10
-ORDER BY price_140m2_sar;
+-- Q7. In the ten best-value districts, what does a 140 m2 apartment cost to buy and to rent, and are rents rising?
+SELECT s.district_en, 1000 * CAST(ROUND(s.price_m2_h1_2025 * 140 / 1000) AS INTEGER) AS price_140m2_sar, 100 * CAST(ROUND(s.rent_m2_h1_2025 * 140 / 100) AS INTEGER) AS yearly_rent_140m2_sar,
+       ROUND(s.years_of_rent, 1) AS years_of_rent, ROUND(100.0 * (b.rent_m2 / a.rent_m2 - 1), 1) AS rent_change_pct_q1_2025_to_q1_2026
+FROM district_summary s
+JOIN rent_quarter a ON a.district_ar = s.district_ar AND a.period = '2025-Q1'
+JOIN rent_quarter b ON b.district_ar = s.district_ar AND b.period = '2026-Q1'
+WHERE s.property_type = 'Apartment' AND s.value_rank <= 10
+ORDER BY s.years_of_rent;
 
 -- Q8. How close are REGA and MOJ on 2023 apartment prices?
 SELECT COUNT(*) AS districts, ROUND(AVG(difference_pct), 1) AS average_difference_pct,

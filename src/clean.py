@@ -1,9 +1,9 @@
-"""Phase 2: clean REGA (main source) and MOJ (cross-check only). Every removal is logged."""
+"""Phase 2: clean REGA sales (main source), REGA rents and MOJ sales (cross-check only). Every removal is logged."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import pandas as pd
-from load_raw import load_rega, load_moj, norm_ar
+from load_raw import load_rega, load_moj, load_rent, norm_ar
 
 HOME_TYPES = {"شقة": "Apartment", "فيلا": "House", "دوبلكس": "House", "دور": "House"}
 PRICE_LIMITS = (500, 40000)                                # SAR per m2
@@ -80,15 +80,31 @@ def clean_moj(log):
     d = fix_names(d, "MOJ")
     return d[["period", "date", "ref", "key", "district_ar", "district_en", "price", "area", "price_m2"]], quarterly
 
+def clean_rent(log):
+    """Yearly apartment rents. Each row is a summary of many contracts, so averages are weighted by contracts."""
+    d = load_rent()
+    d = log.drop(d, d.city.ne("الرياض"), "REGA rents", "Outside Riyadh city", "n")
+    d = log.drop(d, d.ptype.ne("شقة"), "REGA rents", "Not an apartment", "n")
+    d = log.drop(d, d[["district", "n", "rent_m2"]].isna().any(axis=1), "REGA rents", "Missing district, rent or number of contracts", "n")
+    d["total"], d["area"] = d.n * d.rent_m2, d.n * d.rent / d.rent_m2      # area is approximate: average rent / average rent per m2
+    d = fix_names(d, "REGA")
+    def average(g): return g[["n", "total", "area"]].sum().assign(rent_m2=lambda x: x.total / x.n, avg_size_m2=lambda x: x.area / x.n).drop(columns=["total", "area"]).rename(columns={"n": "contracts"}).reset_index()
+    city = average(d.groupby("period"))
+    d = log.drop(d, d.district_en.isna(), "REGA rents", "District has no home sales in this project (still counted in the city average)", "n")
+    return average(d.groupby(["district_ar", "district_en", "period"])), city
+
 def main():
     log = Log()
     q, city = clean_rega(log)
     moj, mq = clean_moj(log)
+    rent, rent_city = clean_rent(log)
     Path("data/clean").mkdir(exist_ok=True)
     q.to_csv("data/clean/district_quarter.csv", index=False)
     city.to_csv("data/clean/citywide_later.csv", index=False)
     moj.to_csv("data/clean/moj_apartments_2023.csv", index=False)
     mq.to_csv("data/clean/moj_deals_by_quarter.csv", index=False)
+    rent.to_csv("data/clean/rent_quarter.csv", index=False)
+    rent_city.to_csv("data/clean/rent_city_quarter.csv", index=False)
     log = pd.DataFrame(log.rows); log.to_csv("reports/cleaning_log.csv", index=False)
     print(log.to_string(index=False)); print(q.groupby(["property_type", "period"]).sales.sum().unstack())
 

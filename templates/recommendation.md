@@ -1,33 +1,34 @@
 # Where should a Riyadh apartment buyer look first?
 
-**Start with Al Malqa and An Nada. On a smaller budget, look at Laban.** Al Malqa and An Nada score highest among districts within 15 km of both downtown and New Murabba, where Riyadh is building its new downtown. Laban has the highest score overall because it is much cheaper, but it is 20 km from New Murabba. Prices rose fastest in As Sahafah ({g1}), which is a reason to check carefully, not a reason to buy.
+**Start with An Nada. Al Yasmin and Al Malqa give you more choice in the north. On a smaller budget, look at Laban.** An Nada has the best overall score for location, price, number of sales and steady prices. It is {nada_downtown} from downtown, {nada_kafd} from KAFD (the financial district in the north) and {nada_metro} from the nearest metro station. Laban costs about half as much per m², but it is {laban_kafd} from KAFD. Prices rose fastest in As Sahafah ({g1}). That is a reason to check carefully, not a reason to buy.
 
 ## The evidence
 
-| District | Price per m² | 140 m² home | To downtown | To growth side | Change in a year | Sales | In top 10* |
-|---|---|---|---|---|---|---|---|
+| District | Price per m² | 140 m² home | To downtown | To KAFD | Change in a year | Sales | Years of rent† | In top 10* |
+|---|---|---|---|---|---|---|---|---|
 {top_table}
 
-*Ordered by value score. Prices and sales are for January to June (H1) 2025. \*Share of 2,000 tests with random score weights.*
+*In order of value score. Bold = my shortlist. Prices and sales are for January to June (H1) 2025. \*Share of 20,000 random score weightings. †Sale price per m² ÷ yearly rent per m².*
 
-- **City average:** SAR {apt_price} per m², up {apt_change} from H1 2024.
-- **How the score works:** 40% location, 30% low price, 15% number of sales, 15% steady price. Location is the distance to downtown (Al Olaya) and to the growth side (New Murabba).
-- **Too far to rank:** {n_far} of {n_data} districts are over 15 km from both. They include Tuwaiq ({tuwaiq_far} from the nearer one), Ad Dar Al Baida ({dar_far}) and Badr ({badr_far}), so their low prices come with a longer trip.
-- **Most districts rose:** {apt_up} of {apt_like} districts with enough sales became more expensive. Their plain average rose {plain46}. With the 2024 mix of those districts held fixed, it rose {apt_same}.
-- **Fastest growth:** {growth_list}. An Narjis is the strongest signal of these, with over 1,300 sales in each half-year.
+- **City average:** SAR {apt_price} per m², up {apt_change} from H1 2024, or about {city_years} years of rent.
+- **Score:** 40% location (distance to downtown and KAFD), 30% low price, 15% number of sales, 15% steady price.
+- **Why not As Suwaidi:** it scores second, but it left the top ten in {suwaidi_out} of the random weightings.
+- **Too far to rank:** {n_far} of {n_data} districts are over 15 km from both, including Tuwaiq, Ad Dar Al Baida and Badr.
+- **Most districts rose:** prices went up in {apt_up} of the {apt_like} districts with enough sales. Their plain average rose {plain}. With their 2024 mix held fixed, it rose {apt_same}.
+- **Fastest growth:** {growth_list}. An Narjis is the best supported, with {narjis_s24} and {narjis_s25} sales in the two half-years. The ten fastest risers cost {fast_years} years of rent on average, against {slow_years} in the other districts.
+
+## What has changed since mid-2025
+Rent increases in Riyadh are [frozen for five years](https://rega.gov.sa/en/media-center/news/in-line-with-hrh-crown-prince-s-directive-to-take-several-measures-to-achieve-balance-in-the-real-estate-sector-in-riyadh-approval-has-been-issued-for-regulatory-provisions-aimed-at-regulating-the-relationship-between-landlords-and-tenants/) from 25 September 2025. Property prices in the Riyadh region were [4.6% higher in Q3 2026](https://stats.gov.sa/documents/20117/2435267/RPI+Q3+2026-EN.pdf/bb3d3d86-89c4-d57a-c6a0-c2f0995b6312?t=1792395027642) than a year earlier, for all property types (GASTAT).
 
 ## What I think this means (interpretation)
-A better location costs more: An Nada is about twice the price of Laban per m². Al Malqa is nearest the new development and has the stronger evidence of the two, with {malqa_s24} and {malqa_s25} sales in the two half-years. The scores from second to fifth place are close, so treat these as a shortlist, not a strict order.
+The choice is location or price: the northern picks cost about twice as much per m² as Laban. Second to fifth place are within three points, so this is a shortlist, not an exact order. With rents frozen, a renter has less reason to rush.
 
-## Risks
+## Risks and limits
+- **An Nada's lead is not certain.** It had {nada_s24} sales in H1 2024, and without the steady-price part it comes {nosteady}.
 - **Cheap is not the same as good.** Distances are straight lines, not driving time. Schools, building age and quality are not measured.
-- **New Murabba is not finished.** If it is delayed or changed, being close to it matters less.
-- **Past growth is not a forecast.** This compares two half-years only.
-- **Small numbers move easily.** An Nada had only {nada_s24} sales in H1 2024 and As Sahafah {sahafah_n}. Their price changes, and An Nada's steady-price score, are uncertain.
+- **Years of rent is a rough guide.** Rented apartments average {rented_size} m² and sold ones {sold_size} m². Buying costs are left out.
+- **District prices end in mid-2025.** They are averages of recorded sales, not medians, and one year of change is not a forecast.
 
-## Limitations
-Data ends in mid-2025 at district level. Prices are averages, not medians, and cover recorded sales only. House results are not used here. Laban had only {laban_sales} sales, and its map point needs checking.
+**Before you buy:** compare three recent listings with the district's price above, ask what the same home rents for, visit at commuting time, and get an independent valuation.
 
-**Before you buy:** compare three recent listings with the district's price above, visit at commuting time, and get an independent valuation.
-
-*Source: Real Estate General Authority (REGA), KSA Open Data License. Locations © OpenStreetMap contributors. Independent student analysis, not investment advice.*
+*Sources: Real Estate General Authority (REGA), Ministry of Islamic Affairs and Royal Commission for Riyadh City, through the National Open Data Platform (KSA Open Data License). Independent student analysis, not investment advice.*

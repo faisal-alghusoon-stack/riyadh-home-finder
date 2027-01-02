@@ -30,22 +30,32 @@ One row per property type and district.
 | enough_sales | 30+ sales in both half-years |
 | like_for_like | enough_sales, and average size changed by 20% or less. Needed for growth_rank |
 | enough_data | enough_sales, and price variation is available |
-| lat, lon, location_confidence | District center from OpenStreetMap, and how sure the match is |
-| km_downtown, km_growth, km_nearest | Straight-line distance to Al Olaya, to New Murabba, and to the nearer one |
+| rent_m2_h1_2025, rent_contracts_h1_2025 | Average yearly rent per m² (SAR) weighted by contracts, and the number of contracts. Apartments only |
+| years_of_rent | price_m2_h1_2025 ÷ rent_m2_h1_2025. Lower means cheaper to buy than to rent. Not part of the score |
+| rent_change_pct | Change in average rent per m² from Q1 2025 to Q1 2026 |
+| lat, lon, location_confidence | District center: the middle (median) of its mosques. "uncertain" means fewer than 5 mosques |
+| km_downtown, km_kafd, km_nearest | Straight-line distance to Al Olaya, to KAFD (King Abdullah Financial District), and to the nearer one |
+| km_metro | Straight-line distance to the nearest metro station. Not part of the score |
 | area | Near both, near one, or too far (over 15 km from both) |
-| ranked | enough_data, and within 15 km of downtown or New Murabba. Needed for value_rank |
+| ranked | enough_data, and within 15 km of downtown or KAFD. Needed for value_rank |
 | location, affordability, activity, stability | 0 to 100 rank among ranked districts. 100 is best |
 | value_score, value_rank | 40% location + 30% affordability + 15% activity + 15% stability |
 | rank_without_location | Rank under the first version of the score (50% price, 25% sales, 25% stability) |
 | growth_rank | 1 is the largest price increase |
+| shortlisted | In the top five by score, and in the top ten in at least 75% of 20,000 random weightings. Apartments only |
 
 ## Other clean files
 - **citywide_quarter.csv:** all cleaned district sales added together by quarter.
+- **rent_quarter.csv, rent_city_quarter.csv:** apartment contracts, average yearly rent per m² and approximate home size by quarter, for each district and for the whole city (REGA, Q1 2025 to Q1 2026).
 - **citywide_later.csv:** REGA's own city totals for Q4 2025 and Q1 2026. Context only, because these files have no districts and the cleaning rules can't be applied.
 - **moj_apartments_2023.csv:** single apartment deals from MOJ, used only for the cross-check.
 - **moj_deals_by_quarter.csv:** residential single-property deals in MOJ by quarter.
 - **riyadh_housing.db:** SQLite version of the tables above, used by `sql/questions.sql`.
 
-District locations and their confidence are in `data/reference/district_locations.csv` (© OpenStreetMap contributors, ODbL).
+## data/reference
+- **district_locations.csv:** district centers, the number of mosques behind each one, and distance to the metro.
+- **metro_stations.csv:** station positions by line (Royal Commission for Riyadh City).
+- **district_names.csv:** English names, this project's own transliterations.
+- **name_fixes.csv:** district names that were merged or left for review.
 
-District names changed or left for review are in `data/reference/name_fixes.csv`.
+`data/sources.tsv` lists every raw file with its publisher, dataset and fingerprint.

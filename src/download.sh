@@ -1,18 +1,16 @@
 #!/bin/bash
-# Download the approved raw files at a pinned commit and verify each against its git checksum.
+# Download every raw file from the government's National Open Data Platform (open.data.gov.sa) and check its SHA-256 fingerprint.
 # Usage: bash src/download.sh   (run from the project root; reads data/sources.tsv)
-SHA=$(cat data/SOURCE_COMMIT.txt)
-export SHA
+hash() { if command -v sha256sum > /dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 get() {
-  IFS=$'\t' read -r size want src <<< "$1"
-  case "$src" in rega/*) d=rega;; moj/*) d=moj;; *) d=docs;; esac
-  out="data/raw/$d/$(basename "$src")"
+  IFS=$'\t' read -r file bytes want publisher dataset resource <<< "$1"
+  out="data/raw/$file"; mkdir -p "$(dirname "$out")"
   if [ ! -f "$out" ]; then
-    curl -sSfL --retry 3 -m 90 "https://raw.githubusercontent.com/civillizard/Saudi-Real-Estate-Data/$SHA/$src" -o "$out.part" && mv "$out.part" "$out" || { echo "FAILED $src"; exit 0; }
+    curl -sSfL --retry 3 -m 300 "https://open.data.gov.sa/data/api/v1/datasets/$dataset/resources/$resource/download" -o "$out.part" && mv "$out.part" "$out" \
+      || { echo "FAILED $file: download it from https://open.data.gov.sa/en/datasets/view/$dataset and save it as $out"; exit 0; }
   fi
-  have=$(git hash-object --no-filters "$out")
-  [ "$have" = "$want" ] && { chmod a-w "$out"; echo "OK $size $out"; } || echo "MISMATCH $out: delete this file and run again"
+  [ "$(hash "$out")" = "$want" ] && { chmod a-w "$out"; echo "OK $bytes $out"; } \
+    || echo "MISMATCH $out: delete this file and run again. If it still fails, the publisher has changed the file"
 }
-export -f get
-mkdir -p data/raw/rega data/raw/moj data/raw/docs
-tr '\n' '\0' < data/sources.tsv | xargs -0 -n1 -P6 bash -c 'get "$0"'
+export -f get hash
+tail -n +2 data/sources.tsv | tr '\n' '\0' | xargs -0 -n1 -P3 bash -c 'get "$0"'

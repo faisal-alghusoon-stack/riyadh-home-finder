@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import pandas as pd
-from load_raw import load_rega, load_moj, norm_ar
+from load_raw import load_rega, load_moj, load_rent, norm_ar
 
 OTHER = {"اخري"}            # 'Other' is not a real district
 HOUSES = ["فيلا", "دوبلكس", "دور"]
@@ -35,7 +35,11 @@ def main():
                 districts_30plus=districts_30(g, cnt), apartment_districts_30plus=districts_30(apt, cnt),
                 house_districts_30plus=districts_30(g[g.ptype.isin(HOUSES)], cnt),
                 names_match_2024Q1=len(set(g.key.dropna()) & base) / len(base), type_filled=g.ptype.notna().mean()))
-    t = pd.DataFrame(rows).round(3)
+    a = real(load_rent()); a = a[a.ptype.eq("شقة")]; base = set(a[a.period.eq("2025-Q1")].key.dropna())      # apartment rents, added later
+    for p, g in a.groupby("period"):
+        rows.append(dict(source="REGA rents", period=p, rows=len(g), sales=int(g.n.sum()), district_filled=g.district.notna().mean(), price_filled=g.rent_m2.gt(0).mean(), area_filled=g.rent.gt(0).mean(),
+            districts_30plus=districts_30(g, "n"), apartment_districts_30plus=districts_30(g, "n"), names_match_2024Q1=len(set(g.key.dropna()) & base) / len(base), type_filled=g.ptype.notna().mean()))
+    t = pd.DataFrame(rows).round(3).rename(columns={"sales": "sales_or_contracts", "names_match_2024Q1": "names_match_first_quarter"})
     t.to_csv("reports/phase1_checks.csv", index=False)
     print(t.to_string(index=False))
 

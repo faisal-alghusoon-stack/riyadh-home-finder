@@ -1,0 +1,95 @@
+line,stop,station,lat,lon
+Blue line,1,SAB,24.8294,46.6184
+Blue line,2,Dr Sulaiman Al Habib,24.8116,46.6265
+Blue line,3,KAFD,24.768,46.6436
+Blue line,4,Al Murooj,24.7547,46.6542
+Blue line,5,King Fahad District,24.7449,46.6593
+Blue line,6,King Fahad District 2,24.7367,46.6634
+Blue line,7,stc,24.7268,46.6669
+Blue line,8,Al Wurud 2,24.7217,46.6711
+Blue line,9,Al Urubah,24.7132,46.6754
+Blue line,10,Alinma Bank,24.7032,46.6803
+Blue line,11,Bank Albilad,24.6965,46.6839
+Blue line,12,King Fahad Library,24.6897,46.6874
+Blue line,13,Ministry of Interior,24.6742,46.695
+Blue line,14,Al Muorabba,24.6649,46.7024
+Blue line,15,Passport Department,24.6596,46.7044
+Blue line,16,National Museum,24.6461,46.7142
+Blue line,17,Al Bat'ha,24.6379,46.7152
+Blue line,18,Qasr Al Hokm,24.6286,46.7161
+Blue line,19,Al Owd,24.6253,46.721
+Blue line,20,Skirinah,24.6176,46.7254
+Blue line,21,Manfouhah,24.6105,46.7275
+Blue line,22,Al Iman Hospital,24.601,46.7352
+Blue line,23,Transportation Center,24.598,46.7451
+Blue line,24,Al Aziziah,24.5861,46.7612
+Blue line,25,Ad Dar Al Baida,24.5596,46.7765
+Red line,26,King Saud University,24.7097,46.6287
+Red line,27,King Salman Oasis,24.7166,46.6388
+Red line,28,KACST,24.7202,46.6469
+Red line,29,At Takhassussi,24.7234,46.6546
+Red line,30,stc,24.7266,46.6665
+Red line,31,Al Wurud,24.733,46.6775
+Red line,32,King Abdulaziz Road,24.7362,46.6852
+Red line,33,Ministry of Education,24.74,46.6935
+Red line,34,An Nuzhah,24.7478,46.7131
+Red line,35,Riyadh Exhibition Center,24.7538,46.7272
+Red line,36,Khalid Bin Alwaleed Road,24.7671,46.759
+Red line,37,Al Hamra,24.7764,46.7768
+Red line,38,Al Khaleej,24.7815,46.7945
+Red line,39,Ishbiliyah,24.7922,46.8111
+Red line,40,King Fahad Sport City,24.7924,46.837
+Orange line,41,Jeddah Road,24.5912,46.5434
+Orange line,42,Tuwaiq,24.5853,46.5619
+Orange line,43,Ad Douh,24.5829,46.5881
+Orange line,44,Western Station,24.5825,46.6144
+Orange line,45,Aishah bint Abi Bakr Street,24.6005,46.6437
+Orange line,46,Dhahrat Al Badiah,24.6074,46.655
+Orange line,47,Sultanah,24.6148,46.6861
+Orange line,48,Al Jarradiyah,24.6185,46.6982
+Orange line,49,Courts Complex,24.627,46.7124
+Orange line,50,Qasr Al Hokm,24.6285,46.7161
+Orange line,51,Al Hilla,24.6317,46.7209
+Orange line,52,Al Margab,24.634,46.7254
+Orange line,53,As Salhiyah,24.6372,46.7319
+Orange line,54,First Industrial City,24.6452,46.7395
+Orange line,55,Railway,24.6492,46.7412
+Orange line,56,Al Malaz,24.6611,46.7451
+Orange line,57,Jarir District,24.673,46.7605
+Orange line,58,Al Rajhi Grand Mosque,24.6797,46.7785
+Orange line,59,Harun Ar Rashid Road,24.6861,46.796
+Orange line,60,An Naseem,24.7003,46.8278
+Orange line,61,Hassan Bin Thabit street,24.7132,46.8481
+Orange line,62,Khashm Al An,24.7216,46.8603
+Yellow line,63,KAFD,24.7682,46.6436
+Yellow line,64,Ar Rabi,24.7863,46.6606
+Yellow line,65,Uthman Bin Affan Road,24.8005,46.6963
+Yellow line,66,SABIC,24.8072,46.7098
+Yellow line,67,PNU1,24.8404,46.7167
+Yellow line,68,PNU2,24.8598,46.7043
+Yellow line,69,Airport T5,24.943,46.7083
+Yellow line,70,Airport T3-4,24.9563,46.7032
+Yellow line,71,Airport T1-2,24.9628,46.7
+Green line,72,National Museum,24.6461,46.7143
+Green line,73,Ministry of Finance,24.6513,46.7157
+Green line,74,King Abdulaziz Hospital,24.659,46.7173
+Green line,75,Ministry of Defense,24.6671,46.7183
+Green line,76,Al Wizarat,24.6772,46.7184
+Green line,77,GOSI,24.6867,46.7182
+Green line,78,Officers Club,24.6975,46.718
+Green line,79,Abu Dhabi square,24.7061,46.7163
+Green line,80,Ad Dhabab,24.7092,46.7084
+Green line,81,As Sulimaniyah,24.713,46.6995
+Green line,82,King Salman Park,24.7283,46.7011
+Green line,83,Ministry of Education,24.7398,46.6936
+Purple line,84,KAFD,24.7682,46.6436
+Purple line,85,Ar Rabi,24.7863,46.6606
+Purple line,86,Uthman Bin Affan Road,24.8005,46.6963
+Purple line,87,SABIC,24.8074,46.7096
+Purple line,88,Granadia,24.7865,46.7293
+Purple line,89,Al Yarmuk,24.791,46.7664
+Purple line,90,Al Hamra,24.7763,46.7766
+Purple line,91,Al Andalus,24.7567,46.7905
+Purple line,92,Khurais Road,24.7381,46.8001
+Purple line,93,As Salam,24.7222,46.8114
+Purple line,94,An Naseem,24.7005,46.828

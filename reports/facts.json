@@ -3,30 +3,48 @@
   "districts": 42,
   "median_abs_diff_pct": 5.387442071197651,
   "max_abs_diff_pct": 21.265662584220845,
-  "correlation": 0.9799799533393379
+  "correlation": 0.9802240659130995
+ },
+ "rent": {
+  "city_rent_m2": 269.401338662407,
+  "rented_size_m2": 112.19589293690214,
+  "sold_size_m2": 142.77018246698978,
+  "contracts_h1_2025": 299239,
+  "city_change_pct": 3.386249812625519,
+  "fastest10_years": 28.155047272639887,
+  "other_years": 22.630052443751,
+  "other_districts": 35,
+  "other_change_pct": 9.443875122004306,
+  "corr_growth_years": 0.7347826086956522
+ },
+ "laban": {
+  "within_1km_pct": 96.61016949152543
+ },
+ "places": {
+  "mosques": 4539
  },
  "Apartment": {
   "sales_h1_2024": 10279,
   "sales_h1_2025": 11966,
   "cheap_share_2024": 47.43652106236016,
   "cheap_share_2025": 60.52147751963898,
-  "price_h1_2024": 6178.825438475635,
-  "price_h1_2025": 6454.003751639784,
-  "price_change_pct": 4.453569952803815,
-  "same_district_change_pct": 14.617810751124072,
+  "price_h1_2024": 6178.825438475634,
+  "price_h1_2025": 6454.003751727586,
+  "price_change_pct": 4.453569954224834,
+  "same_district_change_pct": 14.717327871279306,
   "plain_average_same_districts": {
-   "change": 5.970318854865009,
+   "change": 5.970318856584922,
    "coverage_2024": 89.4444984920712,
    "coverage_2025": 84.18853418017717
   },
-  "districts_enough": 46,
-  "districts_ranked": 29,
-  "median_district_change_pct": 12.020521619671742,
-  "districts_up": 41,
-  "districts_like_for_like": 46,
+  "districts_enough": 45,
+  "districts_ranked": 31,
+  "median_district_change_pct": 12.19839103576561,
+  "districts_up": 40,
+  "districts_like_for_like": 45,
   "coverage_pct": 84.18853418017717,
-  "median_variation_pct": 8.910049020599361,
-  "corr_price_growth": 0.15436324390995992
+  "median_variation_pct": 8.992550483230607,
+  "corr_price_growth": 0.136231884057971
  },
  "House": {
   "sales_h1_2024": 9957,
@@ -34,21 +52,21 @@
   "cheap_share_2024": 69.97087476147435,
   "cheap_share_2025": 72.3202614379085,
   "price_h1_2024": 5690.149275156793,
-  "price_h1_2025": 5363.011997173124,
-  "price_change_pct": -5.749186219278135,
-  "same_district_change_pct": 4.735965755687421,
+  "price_h1_2025": 5363.01199719336,
+  "price_change_pct": -5.749186218922498,
+  "same_district_change_pct": 4.759121580978354,
   "plain_average_same_districts": {
-   "change": -4.384747708379589,
+   "change": -4.384747707887526,
    "coverage_2024": 89.34417997388772,
    "coverage_2025": 78.43954248366013
   },
-  "districts_enough": 47,
-  "districts_ranked": 24,
-  "median_district_change_pct": 3.87568411294813,
-  "districts_up": 22,
-  "districts_like_for_like": 32,
+  "districts_enough": 46,
+  "districts_ranked": 25,
+  "median_district_change_pct": 3.418353377394401,
+  "districts_up": 21,
+  "districts_like_for_like": 31,
   "coverage_pct": 78.43954248366013,
-  "median_variation_pct": 10.623863140614258,
-  "corr_price_growth": -0.3079178885630498
+  "median_variation_pct": 9.837127469265562,
+  "corr_price_growth": -0.297983870967742
  }
 }

@@ -2,7 +2,7 @@
 
 | # | Decision | Why |
 |---|---|---|
-| 1 | Raw files pinned to one source commit and checksum-verified | The source repository has replaced files before |
+| 1 | Every raw file is downloaded from the National Open Data Platform (open.data.gov.sa) and checked against a saved SHA-256 fingerprint | These are the government originals, and the build stops if a file changes. The first version used copies one person had collected on GitHub. Compared with the originals, 18 of 21 were identical and the three 2025 files differed only in rounding |
 | 2 | REGA rows are summaries: count contracts, never rows | One row can represent hundreds of sales |
 | 3 | Price per m² is total value ÷ total area | REGA leaves its own average blank for 5 or fewer contracts; its average also appears trimmed |
 | 4 | REGA 2025 rows for the same district and type are added together | Up to 3 rows each; they look like separate months (inference, not documented) |
@@ -23,14 +23,21 @@
 | 19 | MOJ look-alike deals are kept | Same price, area and date can be real when a developer sells identical units. Each has its own reference number |
 | 20 | English names are this project's own transliterations | REGA publishes district names in Arabic only |
 | 21 | Report text is filled from the results by code | Stops numbers in the text drifting from the data |
-| 22 | Location means two distances: to downtown (center of Al Olaya) and to the growth side (New Murabba site). Each counts for half | A buyer may care about today's center and about where the city is heading. Using only the nearer one was tested too |
+| 22 | Location means two distances: to downtown (center of Al Olaya) and to KAFD, the King Abdullah Financial District. Each counts for half | A buyer may care about the traditional center and about the business hub of the north. Using only the nearer one, or only downtown, was tested too |
 | 23 | Districts more than 15 km from both are not ranked for value | They don't answer the buyer's question. Cutoffs of 12 km, 18 km and none were tested. They still appear in growth and price figures |
 | 24 | Straight-line distance between district centers | Driving times need a paid or live service. Roads and traffic can change the real order |
-| 25 | Locations come from OpenStreetMap and are saved in `data/reference/district_locations.csv` | Free with attribution, and the saved copy keeps results repeatable |
-| 26 | Laban and Ash Shuhada locations marked uncertain; Al Bayan left out | OpenStreetMap labels Laban's point as the old village, lists Ash Shuhada only as a park, and has no Al Bayan. Unconfirmed; treated as uncertain |
-| 27 | The shortlist is the two highest scorers within 15 km of **both** downtown and New Murabba: An Nada and Al Malqa. Laban is the budget choice | The score allows a district near either point, so Laban (20 km from New Murabba) can rank first on price. Al Malqa is named first because its evidence is stronger: 591 and 305 sales, against 52 and 152 for An Nada |
+| 25 | A district's center is the middle (median) of the mosques the Ministry of Islamic Affairs lists in it. Saved in `data/reference/district_locations.csv` | Official, and mosques are where people live. I found no open government file of district boundaries. A median ignores the few mosques filed under the wrong district. Replaces OpenStreetMap, which had put Laban at its old village, 4.7 km away |
+| 26 | A center based on fewer than 5 mosques is marked uncertain | One or two points can sit at the edge of a district. No ranked district is affected, but An Nada's center rests on exactly 5 |
+| 27 | Shortlist rule: top five by score, and in the top ten in at least 75% of 20,000 random weightings. An Nada, Al Yasmin and Al Malqa are named first, and Laban is the choice on a smaller budget | The score alone depends on my weights. As Suwaidi scores second but left the top ten in 45% of the weightings. With only 2,000 weightings, Al Malqa (77%) could miss the limit by chance, so I use 20,000. Replaces an earlier rule that only looked at distance |
 | 28 | The website is one static file in `docs/` | Free to host, loads fast and can't break like a server. Streamlit stays as the analyst's tool |
-| 29 | On the website, downtown and New Murabba have separate sliders, and the price limit hides districts without changing scores | Visitors can choose what location means to them, and the default still matches the report |
-| 30 | Exact ties in the score are broken by number of sales | Al Arid and Ar Rawdah tie for 10th, and As Suwaidi and Hittin for 6th. Without a rule, the order depended on rounding noise |
-| 31 | The fixed-mix figure (+14.6%) is always shown with its coverage and the plain average for the same 46 districts (+6.0%) | The +4.5% city figure covers every district, so comparing it with 14.6% alone would not be fully fair |
-| 32 | The fixed-mix figure is shown for apartments only | For apartments, other index formulas give 15.1% to 15.5%. For houses the answer changes sign with the formula |
+| 29 | On the website, downtown and KAFD have separate sliders, and the price limit hides districts without changing scores | Visitors can choose what location means to them, and the default still matches the report |
+| 30 | Exact ties in the score are broken by number of sales | Al Arid and Ash Shifa tie for 22nd. Without a rule, the order depended on rounding noise |
+| 31 | The fixed-mix figure (+14.7%) is always shown with the plain average for the same 45 districts (+6.0%) | The +4.5% city figure covers every district, so comparing it with 14.7% alone would not be fully fair |
+| 32 | The fixed-mix figure is shown for apartments only | For apartments, other common formulas give 13.9% to 15.5%. For houses the answer changes sign with the formula |
+| 33 | KAFD replaces New Murabba as the second hub | KAFD is open and has official coordinates (its metro station). I found no official coordinates for New Murabba, which is still being planned. New Murabba stays as a stress test: the same five districts lead either way |
+| 34 | Laban and Dhahrat Laban are combined as Laban | REGA lists both, but 97% of Laban's mosques are within 1 km of one filed under Dhahrat Laban, and the Ministry of Justice uses one name for both. I checked the other nearby pairs of ranked districts and found no similar case |
+| 35 | REGA rents are added as "years of rent" (sale price per m² ÷ yearly rent per m²), but kept out of the score | It shows whether a price is high for what the home earns. It is a rough guide: rented apartments average 112 m² and sold ones 143 m², buying costs are left out, and a price jump raises it on its own |
+| 36 | Average rents are weighted by contracts, not by area | REGA publishes an average rent per m² and a number of contracts for each group, not the total area |
+| 37 | Distance to the nearest metro station is shown but not scored | It is useful to a buyer, but adding it would count location twice |
+| 38 | "No steady-price part" is one of the stress tests, and its result is reported next to the recommendation | An Nada had few sales in early 2024. Without this part it comes 4th instead of first, and readers should know that |
+| 39 | Maps are drawn from the official coordinates and metro lines, with no street map behind them | Keeps every source official, and the dashboard works without an internet connection |
